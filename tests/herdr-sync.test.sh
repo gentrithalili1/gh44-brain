@@ -3,14 +3,20 @@ set -euo pipefail
 BRAIN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 HOOK="$BRAIN/hooks/herdr-sync.sh"
 fail() { echo "FAIL: $1" >&2; exit 1; }
+export TMPDIR="$(mktemp -d)" HERDR_DIR="$(mktemp -d)"
+mkdir -p "$HERDR_DIR/layouts" "$HERDR_DIR/telemetry"; touch "$HERDR_DIR/keys.json" "$HERDR_DIR/telemetry/today.json"
+run() { jq -n '{session_id: "s1", tool_name: "Bash", tool_input: {command: "echo .config/herdr-app"}}' | "$HOOK"; }
 
-out="$(jq -n '{tool_name: "Edit", tool_input: {file_path: "/Users/x/.config/herdr-app/layouts/main.toml"}}' | "$HOOK")"
-grep -q "gh44-omnia" <<< "$out" || fail "edit under herdr-app should remind: $out"
+sleep 1; touch "$TMPDIR/gh44-turn-s1"
+[ -z "$(run)" ] || fail "no herdr change this turn should be silent, even when the command names the path"
 
-out="$(jq -n '{tool_name: "Bash", tool_input: {command: "cp a ~/.config/herdr-app/keys.toml"}}' | "$HOOK")"
-grep -q "sync.sh" <<< "$out" || fail "shell change under herdr-app should remind: $out"
+sleep 1; touch "$HERDR_DIR/telemetry/today.json" "$HERDR_DIR/layouts/.state"
+[ -z "$(run)" ] || fail "runtime state should be silent"
 
-out="$(jq -n '{tool_name: "Edit", tool_input: {file_path: "/repo/src/App.tsx"}}' | "$HOOK")"
-[ -z "$out" ] || fail "other files should be silent: $out"
+touch "$HERDR_DIR/keys.json"
+run | grep -q "gh44-omnia" || fail "herdr change this turn should remind"
+[ -z "$(run)" ] || fail "should remind once per turn"
 
+sleep 1; touch "$TMPDIR/gh44-turn-s1"; sleep 1; touch "$HERDR_DIR/layouts/main.json"
+run | grep -q "sync.sh" || fail "a new turn with a change should remind again"
 echo "ok herdr-sync"
