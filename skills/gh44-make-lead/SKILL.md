@@ -68,7 +68,7 @@ Taking a follower from another lead works the same way, after my yes.
 
 ## Following up
 
-You run when I write to you or when a follower's note arrives. You never run on a timer or in a loop. When I say "watch", follow with `hc wait` on your followers until one finishes or needs me, then report.
+You run when I write to you or when a follower's note arrives. When I say "watch", follow with `hc wait` on your followers until one finishes or needs me, then report.
 
 When a follower finishes, check its result: is the PR open, CI green, the ticket moved? Then hand it the next piece, or propose that I close its tab.
 

@@ -94,7 +94,7 @@ In workflow order. _You type_ = only runs when you call it. _Auto_ = Claude also
 | `/gh44-prototype [question]` | You type | Throwaway UI or state variants on a `prototype/<name>` branch, via Matt's `prototype`. |
 | `/gh44-implement [ticket] [--worktree [name]] [--here]` | You type | Hands the plan to the background implementer (or builds here with `--here`), then verifies, reviews and reports. |
 | `/gh44-debug`                                  | Auto     | Diagnosis loop for hard bugs, slowdowns and Sentry issues.                                                                                                                                                      |
-| `/gh44-code-review [pr]`                       | Auto     | Reviews a PR, branch or local changes on **Standards** (repo rules → my rules → my habits → smells) and **Spec** (the ticket's criteria). Someone else's PR: posts what you pick. Yours: applies what you pick. |
+| `/gh44-code-review [pr] [--quick]`             | Auto     | Reviews a PR, branch or local changes on **Standards** (repo rules → file structure → my rules → my habits → smells → nits) and **Spec** (the ticket's criteria). Deep by default; `--quick` checks the diff only. Short lowercase comments. Someone else's PR: pending review or approve with comments. Yours: applies what you pick. |
 | `/gh44-resolve-conflicts <pr>`                 | You type | Merges the base in, shows the resolutions, pushes after you approve.                                                                                                                                            |
 | `/gh44-create-pr`                              | Auto     | Verifies, commits, pushes, opens the PR; Matt's `pr` writes the body.                                                                                                                                           |
 | `/gh44-address-review [pr]`                    | You type | Works through review comments and failing CI on your PR; pushes on "ship", replies left pending.                                                                                                                 |
@@ -186,6 +186,7 @@ Each runs in its own context and returns only a result. The long ones run in the
 | Session start   | `budget-check.sh`                        | Warns when rules pass 160 lines or the inbox fills up                                                                    |
 | Every prompt    | `capture-corrections.sh`, `mark-turn.sh` | Saves short corrections to the inbox; marks the turn start                                                               |
 | After a TS edit | `check-code.sh`                          | Fixes what ESLint can, quietly                                                                                           |
+| Herdr change    | `herdr-sync.sh`                          | Once per turn, when a Herdr setup file changed: record it in `gh44-omnia`                                               |
 | End of turn     | `check-changed.sh`                       | Reports what is left in the TS files changed this turn                                                                   |
 | Implementer done| `report-changed.sh`                      | `gh44-implementer` runs it before reporting: what is left in the changed lines of uncommitted TS files                   |
 | New worktree    | `prepare-worktree.sh`                    | Branch from `main`, copies `.env*` files, installs deps. Used by `--worktree`, `/gh44-resolve-conflicts` and your editor |
@@ -229,7 +230,7 @@ gh44/uninstall.sh                # remove links, hooks and upstream skills, keep
 gh44/uninstall.sh --remove-repo  # also delete the repo
 ```
 
-`install.sh` installs `jq` and the lint packages, links `CLAUDE.md`, `rules/`, skills and agents into `~/.claude`, installs the skills in `upstream-skills.txt`, and registers the 5 hooks. It stops before changing anything when a real file is in the way, and backs up `settings.json`.
+`install.sh` installs `jq` and the lint packages, links `CLAUDE.md`, `rules/`, skills and agents into `~/.claude`, installs the skills in `upstream-skills.txt`, and registers the 6 hooks. It stops before changing anything when a real file is in the way, and backs up `settings.json`.
 
 `uninstall.sh` removes only what gh44-brain added. `--remove-repo` refuses when something would be lost: uncommitted changes, unpushed commits or inbox items.
 

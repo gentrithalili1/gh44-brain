@@ -18,7 +18,7 @@
 - Split a hook only when it has more than one reason to change and each piece is one nameable use case.
 - Name pieces by use case (`useApplyDiscount`), not by layer (`useCartState`).
 - Keep the old hook as a thin composer, so callers and tests keep working.
-- No hooks under about 15 lines that only rename another hook. A size over about 200 lines is a reason to look, not a rule to split.
+- Inline a hook under about 15 lines that only renames another hook. A size over about 200 lines is a reason to look, not a rule to split.
 
 ## Placement: the importers decide
 
@@ -53,4 +53,4 @@ Imports go one way only: component, then hook, then pure.
 ## Refactors
 
 - Move-only changes and behavior changes go in separate PRs. A move must pass the existing tests unchanged.
-- Restructure one feature at a time. Do not move files outside the current feature.
+- Restructure one feature at a time.
