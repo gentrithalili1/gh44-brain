@@ -36,7 +36,7 @@ One numbered list, threads and comments first, then CI, then the Bots line:
 3. **CI** · <check> · <cause in one line> · Fix | Flaky | Pre-existing (<evidence>)
 ```
 
-A take is **Fix**, **Push back** (they are wrong or it is out of scope) or **Question** (unclear what they want). Ask with the question tool: all fixes (recommended), some by number in Other, or none.
+A take is **Fix**, **Push back** (they are wrong or it is out of scope) or **Question** (unclear what they want). Ask with the question tool: **Apply all** (recommended; notes drop or change items, for example `skip 3`) or **Skip**.
 
 ## 4. Apply and verify
 
