@@ -120,40 +120,41 @@ Voice:
 
 ## Output
 
-Two sections, `### Standards` then `### Spec`, each a numbered list most severe first. Numbers run on across both sections, so he picks items by number. Each item starts with its severity and short location, then the full clickable path, then the comment as a quote, then its source:
+A legend line, then one table per section, `### Standards` then `### Spec`, most severe first. Numbers run on across both tables, so he picks items by number. Then a **Details** block keyed by number.
 
-```
+```md
+🔴 must fix · 🟡 non blocking · 🔵 suggestion · ⚪ nit
+
 ### Standards
 
-1. 🔴 must fix · `useThing.ts:12`
-   `src/hooks/useThing.ts:12`
-   > extra request every render, `country` is already on the entity no?
-   Source: taste · Extra requests
-
-2. 🟡 non blocking · `File.tsx:42`
-   `src/components/File.tsx:42`
-   > can we use the `useJobQuery` wrapper here?
-   Source: AGENTS.md › Data fetching
-   Also at: `src/components/File.tsx:57`
-
-3. ⚪ nit · `File.tsx:8`
-   `src/components/File.tsx:8`
-   > leftover `console.log`
-   Source: nits
+| # |   | Where | Comment | Source |
+|---|---|---|---|---|
+| 1 | 🔴 | `useThing.ts:12` | extra request every render, `country` is already on the entity no? | taste › extra requests |
+| 2 | 🟡 | `File.tsx:42` +1 | can we use the `useJobQuery` wrapper here? | AGENTS.md › data fetching |
+| 3 | ⚪ | `File.tsx:8` | leftover `console.log` | nits |
 
 ### Spec
 
-4. 🔴 must fix · `JobForm.tsx:30`
-   `src/pages/Job/JobForm.tsx:30`
-   > ticket says salary is optional, form still requires it
-   Source: ABC-123 › "Salary is optional"
+| # |   | Where | Comment | Source |
+|---|---|---|---|---|
+| 4 | 🔴 | `JobForm.tsx:30` | ticket says salary is optional, form still requires it | ABC-123 › "Salary is optional" |
+
+**Details**
+
+1. `src/hooks/useThing.ts:12`
+   ```ts
+   const country = entity.country
+   ```
+2. `src/components/File.tsx:42` · also at `src/components/File.tsx:57`
+3. `src/components/File.tsx:8`
+4. `src/pages/Job/JobForm.tsx:30`
 ```
 
-- Severity leads the item (🔴 must fix, 🟡 non blocking, 🔵 suggestion, ⚪ nit), so the quoted comment starts straight with the content.
-- The `Source:` line is for him; it never goes into a posted comment.
-- Repeats of an issue go on an `Also at:` line under the first item instead of a new item.
-- Code sketches go in a fenced block under the quote.
-- A section with nothing to report says so in one line.
+- **Where:** file name and line only; `+n` when the issue repeats elsewhere.
+- **Comment:** the exact text to post, one line, inline code only; escape `|` as `\|`.
+- **Source:** short, for him only; it never goes into a posted comment.
+- **Details:** one line per item with the repo-relative `path:line` (clickable) and any `also at` paths; a code sketch goes in a fenced block under its line.
+- A section with nothing to report says so in one line instead of a table.
 
 After a `---` line, end with a bold one-line verdict in his style: "lgtm 👍🏼", "clean job 🔥", or "few non-blocking comments, otherwise lgtm!". Quick mode adds `(quick check)` to it.
 
@@ -194,8 +195,8 @@ gh api repos/{owner}/{repo}/pulls/{n}/reviews --method POST --input review.json
 }
 ```
 
-- One inline comment per item, on its exact line; each `Also at:` location gets its own short comment that names the issue and the ask on its own.
-- Body: the quote text and any code sketch, unchanged, after a lowercase prefix: `nit: `, `non blocking: ` or `suggestion: `. A 🔴 item has no prefix.
+- One inline comment per item, on its exact line; each `also at` location gets its own short comment that names the issue and the ask on its own.
+- Body: the Comment cell and any code sketch from Details, unchanged, after a lowercase prefix: `nit: `, `non blocking: ` or `suggestion: `. A 🔴 item has no prefix.
 - Use `start_line` + `line` for a comment on a range, `"side": "LEFT"` for a deleted line.
 - Inline comments only land on lines inside the diff. Put any item outside it in the review `body` as `path:line` plus the comment.
 - Write `review.json` to a temp dir and delete it after.

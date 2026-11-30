@@ -22,19 +22,19 @@ Work on the PR branch: this checkout if it is on that branch and clean, else a w
 
 ## 3. Triage
 
-One numbered list, threads and comments first, then CI, then the Bots line:
+One table, threads and comments first, then CI, then the Bots line:
 
 ```md
-1. **Fix** · `path:line` · @reviewer
-   > their comment
-   <the change, in one line>
+🔧 fix · ↩️ push back · ❓ question · 🔴 CI
 
-2. **Push back** · `path:line` · @reviewer
-   > their comment
-   <why not, in one line>
-
-3. **CI** · <check> · <cause in one line> · Fix | Flaky | Pre-existing (<evidence>)
+| # |   | Where | Who | Their comment | Plan |
+|---|---|---|---|---|---|
+| 1 | 🔧 | `File.tsx:42` | @reviewer | can we reuse `useJob`? | swap the query for `useJob` |
+| 2 | ↩️ | `useThing.ts:12` | @reviewer | move this to utils? | it reads a hook, stays |
+| 3 | 🔴 | lint | CI | – | unused import from #1 · Fix \| Flaky \| Pre-existing (<evidence>) |
 ```
+
+Their comment and Plan: one line each, shortened. Full paths go in a **Details** list under the table, keyed by number.
 
 A take is **Fix**, **Push back** (they are wrong or it is out of scope) or **Question** (unclear what they want). Ask with the question tool: **Apply all** (recommended; notes drop or change items, for example `skip 3`) or **Skip**.
 
