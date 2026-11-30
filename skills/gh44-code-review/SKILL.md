@@ -15,6 +15,7 @@ Two axes, reported separately so one cannot mask the other: **Standards** (does 
 ## Input
 
 - A PR link or number: `gh pr diff <n>` and `gh pr view <n> --json title,body,author,headRefName,headRefOid`.
+- A PR he already reviewed (his threads or reviews exist on it): run **Follow-up** below first, then review only the commits since his last review (`git diff <his last review's commit>..<head>`).
 - Nothing given: the current branch against its base, `git diff $(git merge-base origin/main HEAD)`, plus untracked files (`git ls-files --others --exclude-standard`), each read in full as a new file.
 
 Read the changed files around each hunk before commenting.
@@ -164,6 +165,31 @@ Whose code it is decides the ending. Compare the PR author (`author.login`) with
 
 - **Someone else's PR:** the Pending review below. Never edit their code.
 - **His own PR, or local changes:** ask with the question tool: **Apply all** (recommended; notes drop or change items, for example `skip 3, 5`) or **Skip**. Apply the picked ones, then run the `gh44-verifier` agent. Done when it returns `PASS`.
+
+## Follow-up
+
+For someone else's PR he already reviewed. Runs in this session.
+
+1. **Gather** with `gh api graphql`: `reviewThreads` with `id`, `isResolved`, path, line and every comment's author, body and date; his reviews with their `commit.oid`. Keep his unresolved threads where the last comment is not his.
+2. **Take per thread**, after reading the code at that line on the head commit:
+   - ✅ **fixed**: the ask is done. Reply "nice, thanks!" or similar, and resolve.
+   - 🤝 **agree**: their push back holds. Reply "fair, let's keep it", and resolve.
+   - ↩️ **hold**: the issue stands. Reply with the reason in one line, keep open.
+   - ❓ **answer**: they asked something. Answer it, keep open.
+3. **Show** one table, legend above, in the voice of "How to write the comments":
+
+```md
+✅ fixed · 🤝 agree · ↩️ hold · ❓ answer
+
+| # |   | Where | Their reply | Reply |
+|---|---|---|---|---|
+| 1 | ✅ | `File.tsx:42` | done, switched to `useJob` | nice, thanks! |
+| 2 | ↩️ | `useThing.ts:12` | it's needed for the modal | modal already gets it via props no? |
+```
+
+Numbers run on into the review of new commits that follows, so one question covers both.
+
+4. **Post** with the Pending review question. Thread replies go into the same pending review: GraphQL `addPullRequestReview` (no `event`), then `addPullRequestReviewThreadReply` per thread with that review's id. Resolve the ✅ and 🤝 threads with `resolveReviewThread` only after the review is created; resolving shows at once, replies show when he submits.
 
 ## Pending review
 
