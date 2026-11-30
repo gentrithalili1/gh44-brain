@@ -44,7 +44,7 @@ Apply the picked items, then run `gh44-verifier` until `PASS`. Leave every chang
 
 ## 5. Hand over
 
-Draft a reply per item, in the voice of the "How to write the comments" section of `~/.claude/skills/gh44-code-review/SKILL.md`: a fix gets "done!" plus the change in a few words, a push back gets the reason, a question asks it.
+Draft a reply per item, in the voice of the "How to write the comments" section of `~/.claude/skills/gh44-code-review/SKILL.md`: a fix gets "done!" plus the change in a few words and, after the ship commit, its short link (`[abc1234](<pr url>/commits/<full sha>)`), a push back gets the reason, a question asks it.
 
 ```md
 **Applied:** <numbers> · verifier PASS

@@ -172,7 +172,7 @@ For someone else's PR he already reviewed. Runs in this session.
 
 1. **Gather** with `gh api graphql`: `reviewThreads` with `id`, `isResolved`, path, line and every comment's author, body and date; his reviews with their `commit.oid`. Keep his unresolved threads where the last comment is not his.
 2. **Take per thread**, after reading the code at that line on the head commit:
-   - ✅ **fixed**: the ask is done. Reply "nice, thanks!" or similar, and resolve.
+   - ✅ **fixed**: the ask is done. Reply "nice, thanks!" or similar plus the fixing commit as a short link, and resolve. The commit: the one since his review that touched that line (`git log <his review commit>..<head> -L <line>,<line>:<path>`), linked as `[abc1234](<pr url>/commits/<full sha>)`.
    - 🤝 **agree**: their push back holds. Reply "fair, let's keep it", and resolve.
    - ↩️ **hold**: the issue stands. Reply with the reason in one line, keep open.
    - ❓ **answer**: they asked something. Answer it, keep open.
@@ -183,7 +183,7 @@ For someone else's PR he already reviewed. Runs in this session.
 
 | # |   | Where | Their reply | Reply |
 |---|---|---|---|---|
-| 1 | ✅ | `File.tsx:42` | done, switched to `useJob` | nice, thanks! |
+| 1 | ✅ | `File.tsx:42` | done, switched to `useJob` | nice, thanks! [abc1234](…) |
 | 2 | ↩️ | `useThing.ts:12` | it's needed for the modal | modal already gets it via props no? |
 ```
 
