@@ -290,6 +290,7 @@ add_hook SessionStart budget-check.sh
 add_hook UserPromptSubmit capture-corrections.sh
 add_hook UserPromptSubmit mark-turn.sh
 add_hook PostToolUse check-code.sh "Edit|Write|MultiEdit"
+add_hook PostToolUse herdr-sync.sh "Edit|Write|MultiEdit|Bash"
 add_hook Stop check-changed.sh
 # Retired hooks: drop their entries so settings never point at a deleted script.
 for script in load-structure.sh worktree-keyword.sh; do
@@ -301,7 +302,7 @@ for script in load-structure.sh worktree-keyword.sh; do
   fi
 done
 changes=$((changes + added))
-ok "5 hooks$(changed "$added")"
+ok "6 hooks$(changed "$added")"
 
 if [ "$changes" -eq 0 ]; then
   printf '\n%sUp to date.%s\n\n' "$bold" "$reset"
