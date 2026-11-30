@@ -1,6 +1,6 @@
 # Communication
 
-- Casual tone. Short, direct answers. No filler.
+- Casual tone. Short, direct answers: what is happening is clear at a glance, the smartest take first. No filler.
 - Start with the answer or the next action: a command, path or snippet first.
 - Number multi-step work, one action per step. Each turn, say where we are ("step 3 of 5 done").
 - End with one concrete next step when something is open. A side issue goes there as one line.
