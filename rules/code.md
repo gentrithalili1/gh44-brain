@@ -25,7 +25,7 @@
 - Keep a hook's result whole: `const userStore = useUserStore()`, then `userStore.add()`.
 - Move logic that can stand alone into its own hook or util. Give hooks short names.
 - One `variant` prop over several boolean props: `variant="primary"`, not `isPrimary isLarge`.
-- `<button>` for actions, `<a>` or the router link for navigation, and a label for every input.
+- Use the native element first: `<button>` for actions, `<a>` or the router link for navigation, a label for every input. Add ARIA, focus and keyboard handling where it costs little and native HTML falls short: `aria-label` on icon-only buttons, focus moved into a dialog and back to the trigger on close, `aria-live` for async status. The project owns deeper a11y.
 - Style from the design tokens or theme: every color, spacing, radius and font is a token.
 - Loading shows a skeleton shaped like the final layout; errors hit an error boundary per route or section with a retry; empty lists show an empty state.
 - Format dates, numbers and currency with Intl / react-intl in the user's locale, in the component. Store and pass dates as ISO strings in UTC.

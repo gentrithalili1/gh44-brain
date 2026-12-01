@@ -66,7 +66,7 @@ Done when every new or moved file has a verdict. A break here is 🟡 non blocki
 
 ### 3. His rules, where the repo is silent
 
-His rules in `~/.claude/rules/code.md` and `~/.claude/rules/structure.md`: logic that could stand alone as a hook or util, long hook names, state lifted too high, boolean piles instead of a status union, non-exhaustive `switch`, boolean props instead of a `variant`, wrong element for the job (`div` with `onClick`, input without a label), magic values, swallowed errors, floating promises, and code left dead by the change.
+His rules in `~/.claude/rules/code.md` and `~/.claude/rules/structure.md`: logic that could stand alone as a hook or util, long hook names, state lifted too high, boolean piles instead of a status union, non-exhaustive `switch`, boolean props instead of a `variant`, wrong element or missing cheap a11y (`div` with `onClick`, input without a label, icon-only button without `aria-label`, focus lost when a dialog closes, a control the keyboard can't reach), magic values, swallowed errors, floating promises, and code left dead by the change.
 
 ### 4. His taste, most frequent first
 
