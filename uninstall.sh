@@ -80,10 +80,15 @@ done
 HARDLINKS="$CLAUDE_DIR/.gh44-brain-hardlinks"
 if [ -f "$HARDLINKS" ]; then
   while IFS= read -r file; do
-    if [ -f "$file" ] && [ ! -L "$file" ]; then
+    [ -f "$file" ] && [ ! -L "$file" ] || continue
+    if [ "$file" -ef "$BRAIN/${file#"$CLAUDE_DIR/"}" ]; then
       rm "$file"
-      unlinked=$((unlinked + 1))
+    else
+      # git replaced the brain side, so this copy may hold edits.
+      mv -f "$file" "$file.bak"
+      echo "uninstall: $file is no longer linked, kept as $file.bak" >&2
     fi
+    unlinked=$((unlinked + 1))
   done < "$HARDLINKS"
   rm "$HARDLINKS"
 fi

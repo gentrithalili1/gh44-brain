@@ -42,7 +42,23 @@ linked_to() {
   if [ -L "$1" ]; then
     [ "$(readlink "$1")" = "$2" ]
   else
-    is_hardlink "$1" && [ "$1" -ef "$2" ]
+    is_hardlink "$1" && [ "$symlinks" = false ] && [ "$1" -ef "$2" ]
+  fi
+}
+# is_brain_copy FILE SOURCE: FILE holds a version of SOURCE that git knows, so removing it loses nothing.
+is_brain_copy() {
+  local rel="${2#"$BRAIN/"}" blob
+  [ "$1" -ef "$2" ] && return
+  blob="$(git -C "$BRAIN" hash-object --path "$rel" -- "$1" 2> /dev/null)" || return 1
+  grep -q " $blob " < <(git -C "$BRAIN" log --all --format= --raw --no-abbrev -- "$rel" 2> /dev/null)
+}
+# drop_hardlink FILE SOURCE: remove a listed hard link; local edits git does not know are kept as FILE.bak.
+drop_hardlink() {
+  if is_brain_copy "$1" "$2"; then
+    rm -f "$1"
+  else
+    mv -f "$1" "$1.bak"
+    echo "install: $1 had local edits, kept as $1.bak" >&2
   fi
 }
 
@@ -113,6 +129,19 @@ else
 fi
 
 step 3 Links
+# .gitattributes only applies on checkout: rewrite files an older CRLF checkout left, so hook shebangs run.
+crlf=()
+while IFS= read -r file; do
+  crlf+=("$file")
+done < <(git -C "$BRAIN" ls-files --eol 2> /dev/null | awk -F '\t' '$1 ~ /^i\/lf +w\/crlf/ { print $2 }')
+if [ "${#crlf[@]}" -gt 0 ]; then
+  if (cd "$BRAIN" && git diff --quiet -- "${crlf[@]}" && rm -- "${crlf[@]}" && git checkout -- "${crlf[@]}"); then
+    changes=$((changes + ${#crlf[@]}))
+  else
+    echo "install: ${#crlf[@]} brain files have CRLF line endings and local changes; commit them, then run \`git rm --cached -r -q . && git reset --hard\` in $BRAIN" >&2
+  fi
+fi
+
 sources=("$BRAIN/CLAUDE.md" "$BRAIN/rules")
 targets=("$CLAUDE_DIR/CLAUDE.md" "$CLAUDE_DIR/rules")
 for skill in "$BRAIN"/skills/*/; do
@@ -127,6 +156,14 @@ for agent in "$BRAIN"/agents/*.md; do
   sources+=("$agent")
   targets+=("$CLAUDE_DIR/agents/$(basename "$agent")")
 done
+
+# Windows only creates symlinks with Developer Mode on (or as admin); otherwise fall back to junctions and hard links.
+symlinks=true
+if [ "$windows" = true ]; then
+  probe="$(mktemp -d)"
+  { ln -s "$BRAIN" "$probe/link" 2> /dev/null && [ -L "$probe/link" ]; } || symlinks=false
+  rm -rf "$probe"
+fi
 
 # Check every target before linking anything, so a conflict never leaves a half install.
 # A link whose target no longer exists (the brain moved) is replaced.
@@ -149,13 +186,6 @@ if [ "${#conflicts[@]}" -gt 0 ]; then
   exit 1
 fi
 
-# Windows only creates symlinks with Developer Mode on (or as admin); otherwise fall back to junctions and hard links.
-symlinks=true
-if [ "$windows" = true ]; then
-  probe="$(mktemp -d)"
-  { ln -s "$BRAIN" "$probe/link" 2> /dev/null && [ -L "$probe/link" ]; } || symlinks=false
-  rm -rf "$probe"
-fi
 make_link() {
   if [ "$symlinks" = true ]; then
     ln -s "$1" "$2"
@@ -163,6 +193,8 @@ make_link() {
     "$(cygpath "${COMSPEC:-C:\Windows\System32\cmd.exe}")" //c mklink //J "$(cygpath -w "$2")" "$(cygpath -w "$1")" > /dev/null
   else
     ln "$1" "$2"
+    # List it at once, so a later failure never leaves an unlisted hard link.
+    printf '%s\n' "$2" >> "$HARDLINKS"
   fi
 }
 
@@ -171,8 +203,10 @@ linked=0
 for i in "${!targets[@]}"; do
   source="${sources[$i]}" target="${targets[$i]}"
   linked_to "$target" "$source" && continue
-  if [ -L "$target" ] || is_hardlink "$target"; then
+  if [ -L "$target" ]; then
     rm -f "$target"
+  elif is_hardlink "$target"; then
+    drop_hardlink "$target" "$source"
   fi
   make_link "$source" "$target"
   linked=$((linked + 1))
@@ -190,7 +224,7 @@ if [ "$windows" = true ]; then
     while IFS= read -r old; do
       printf '%s\n' "${targets[@]}" | grep -Fxq -- "$old" && continue
       if [ -f "$old" ] && [ ! -L "$old" ]; then
-        rm "$old"
+        drop_hardlink "$old" "$BRAIN/${old#"$CLAUDE_DIR/"}"
         linked=$((linked + 1))
       fi
     done < "$HARDLINKS"
