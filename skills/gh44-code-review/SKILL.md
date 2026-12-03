@@ -11,6 +11,7 @@ Two axes, reported separately so one cannot mask the other: **Standards** (does 
 
 - **Deep** (default): dig into the details, see Deep pass below.
 - **Quick** (`--quick` or "quick" in the args): the diff and its hunks only. Skip the agent, the ticket, the Deep pass, taste 5-8 and smells. Report only 🔴 and clear rule breaks, at most 5 items. Done when every hunk is read once.
+- **Split** (`--split`): big (>~400 lines) or risky diffs; about 3-4x the tokens of Deep. See Split below.
 
 ## Input
 
@@ -22,7 +23,16 @@ Read the changed files around each hunk before commenting.
 
 ## Run in a fresh context
 
-Quick runs inline; skip this section. Unless you are the `gh44-reviewer` agent, find the spec first: the approved plan's acceptance criteria in this session; else the ticket linked in the PR body or named in the branch (`ABC-123`), read-only from Linear. Dispatch the agent with the input, the depth and the spec's criteria, and wait for its review. Show its output to him unchanged, then do the Finish step yourself.
+Quick runs inline; skip this section. Unless you are the `gh44-reviewer` agent, find the spec first: the approved plan's acceptance criteria in this session; else the ticket linked in the PR body or named in the branch (`ABC-123`), read-only from Linear. Dispatch the agent with the input, the depth and the spec's criteria, and wait for its review. Show its output to him unchanged, then do the Finish step yourself. With `--split`, run Split below instead of the single agent.
+
+## Split
+
+1. Dispatch 3 `gh44-reviewer` agents in parallel, each with the input, the spec and one focus:
+   - **correctness**: Deep pass and Spec
+   - **rules**: Standards 1-3
+   - **taste**: Standards 4-6
+2. As each returns, dispatch a `gh44-reviewer` in challenge mode on its 🔴 and 🟡 items.
+3. Keep the items it confirms plus every 🔵 and ⚪. Merge, dedupe by `path:line` and issue, renumber, and show one review in the Output format. Then Finish as usual.
 
 ## Gather
 
