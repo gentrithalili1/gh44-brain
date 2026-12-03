@@ -101,3 +101,4 @@ Append-only. One line per lesson: date | file | action | rule | why, source.
 - 2026-11-30 | rules/herdr.md → hooks/herdr-sync.sh | replaced | Herdr rule becomes a PostToolUse reminder on edits or commands under ~/.config/herdr-app: record in gh44-omnia, sync.sh, commit, push; core back to 160 lines | "oh, ok!", Gentrit approved
 - 2026-12-01 | rules/code.md | merged | native element first; cheap ARIA, focus and keyboard handling (icon-button aria-label, dialog focus, aria-live); project owns deeper a11y | Gentrit approved
 - 2026-12-01 | skills/gh44-code-review/SKILL.md | merged | review flags missing cheap a11y (icon button without aria-label, lost dialog focus, keyboard-unreachable control) | Gentrit approved
+- 2026-12-03 | skills/gh44-make-lead | removed | moved to gh44-omnia (gh44-omnia/skills), its install.sh links it; leads start asked-for agents as herdr-child panes | Omnia owns the lead flow, Gentrit's call
