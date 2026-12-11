@@ -1,6 +1,6 @@
-skills/gh44-debug, skills/gh44-plan
-(from to-spec and to-tickets), skills/gh44-implement (from implement) and the Standards/Spec axes and smell list in
-skills/gh44-code-review (from code-review) and the retro mode of skills/gh44-learn (from retro) are adapted from https://github.com/mattpocock/skills under the MIT License:
+skills/build/gh44-debug, skills/think/gh44-plan
+(from to-spec and to-tickets), skills/build/gh44-implement (from implement) and the Standards/Spec axes and smell list in
+skills/ship/gh44-code-review (from code-review) and the retro mode of skills/meta/gh44-learn (from retro) are adapted from https://github.com/mattpocock/skills under the MIT License:
 
 MIT License
 

@@ -14,9 +14,9 @@ mkdir -p "$HOME/.claude"
 echo '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"plugin.sh"}]}]}}' > "$HOME/.claude/settings.json"
 "$BRAIN/install.sh" > /dev/null
 [ "$(readlink "$HOME/.claude/CLAUDE.md")" = "$BRAIN/CLAUDE.md" ] || fail "CLAUDE.md not linked"
-[ "$(readlink "$HOME/.claude/skills/gh44-learn")" = "$BRAIN/skills/gh44-learn" ] || fail "learn not linked"
+[ "$(readlink "$HOME/.claude/skills/gh44-learn")" = "$BRAIN/skills/meta/gh44-learn" ] || fail "learn not linked"
 [ "$(readlink "$HOME/.claude/rules")" = "$BRAIN/rules" ] || fail "rules not linked"
-[ "$(readlink "$HOME/.claude/skills/gh44-debug")" = "$BRAIN/skills/gh44-debug" ] || fail "debug not linked"
+[ "$(readlink "$HOME/.claude/skills/gh44-debug")" = "$BRAIN/skills/build/gh44-debug" ] || fail "debug not linked"
 [ "$(readlink "$HOME/.claude/agents/gh44-reviewer.md")" = "$BRAIN/agents/gh44-reviewer.md" ] || fail "reviewer agent not linked"
 jq -e --arg c "$BRAIN/hooks/budget-check.sh" \
   '[.hooks.SessionStart[].hooks[].command] == ["plugin.sh", $c]' "$HOME/.claude/settings.json" > /dev/null \
@@ -91,7 +91,7 @@ ln -s /gone/brain/CLAUDE.md "$HOME/.claude/CLAUDE.md"
 ln -s /gone/brain/skills/gh44-learn "$HOME/.claude/skills/gh44-learn"
 "$BRAIN/install.sh" > /dev/null 2>&1 || fail "dangling links from an old location should be replaced"
 [ "$(readlink "$HOME/.claude/CLAUDE.md")" = "$BRAIN/CLAUDE.md" ] || fail "CLAUDE.md not relinked"
-[ "$(readlink "$HOME/.claude/skills/gh44-learn")" = "$BRAIN/skills/gh44-learn" ] || fail "learn not relinked"
+[ "$(readlink "$HOME/.claude/skills/gh44-learn")" = "$BRAIN/skills/meta/gh44-learn" ] || fail "learn not relinked"
 
 # Brain path with a space, then moved: hook runs, and the old hook is replaced
 export HOME="$(mktemp -d)"
@@ -113,7 +113,7 @@ export HOME="$(mktemp -d)"
 copy="$(mktemp -d)/brain"
 mkdir -p "$copy" && cp -R "$BRAIN"/CLAUDE.md "$BRAIN"/rules "$BRAIN"/install.sh "$BRAIN"/hooks "$BRAIN"/skills "$BRAIN"/agents "$copy"/
 "$copy/install.sh" > /dev/null
-rm -rf "$copy/skills/gh44-debug" "$copy/agents/gh44-verifier.md"
+rm -rf "$copy/skills/build/gh44-debug" "$copy/agents/gh44-verifier.md"
 "$copy/install.sh" > /dev/null
 [ ! -L "$HOME/.claude/skills/gh44-debug" ] || fail "dangling skill link left behind"
 [ ! -L "$HOME/.claude/agents/gh44-verifier.md" ] || fail "dangling agent link left behind"
