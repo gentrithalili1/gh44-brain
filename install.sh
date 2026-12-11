@@ -144,7 +144,7 @@ fi
 
 sources=("$BRAIN/CLAUDE.md" "$BRAIN/rules")
 targets=("$CLAUDE_DIR/CLAUDE.md" "$CLAUDE_DIR/rules")
-for skill in "$BRAIN"/skills/*/; do
+for skill in "$BRAIN"/skills/*/*/; do
   [ -d "$skill" ] || continue
   skill="${skill%/}"
   sources+=("$skill")
