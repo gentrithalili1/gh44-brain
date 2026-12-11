@@ -24,9 +24,9 @@ jq -e --arg c "$BRAIN/hooks/budget-check.sh" \
 ls "$HOME/.claude/" | grep -q 'settings.json.bak.' || fail "no backup"
 jq -e --arg c "$BRAIN/hooks/capture-corrections.sh" \
   '[.hooks.UserPromptSubmit[].hooks[].command][0] == $c' "$HOME/.claude/settings.json" > /dev/null || fail "capture hook missing"
-jq -e --arg c "$BRAIN/hooks/check-code.sh" \
-  '.hooks.PostToolUse == [{matcher: "Edit|Write|MultiEdit", hooks: [{type: "command", command: $c}]}]' "$HOME/.claude/settings.json" > /dev/null \
-  || fail "check-code hook wrong: $(jq -c '.hooks.PostToolUse' "$HOME/.claude/settings.json")"
+jq -e --arg c "$BRAIN/hooks/check-code.sh" --arg h "$BRAIN/hooks/herdr-sync.sh" \
+  '.hooks.PostToolUse == [{matcher: "Edit|Write|MultiEdit", hooks: [{type: "command", command: $c}]}, {matcher: "Edit|Write|MultiEdit|Bash", hooks: [{type: "command", command: $h}]}]' "$HOME/.claude/settings.json" > /dev/null \
+  || fail "post-tool hooks wrong: $(jq -c '.hooks.PostToolUse' "$HOME/.claude/settings.json")"
 jq -e --arg m "$BRAIN/hooks/mark-turn.sh" --arg s "$BRAIN/hooks/check-changed.sh" \
   '[.hooks.UserPromptSubmit[].hooks[].command][1] == $m and [.hooks.Stop[].hooks[].command] == [$s]' "$HOME/.claude/settings.json" > /dev/null \
   || fail "turn hooks missing: $(jq -c '.hooks' "$HOME/.claude/settings.json")"
@@ -40,7 +40,7 @@ grep -q 'disable-model-invocation' "$HOME/.claude/skills/grilling/SKILL.md" && f
 # Second run changes nothing
 "$BRAIN/install.sh" | grep -q "Up to date" || fail "second run was not a no-op"
 [ "$(wc -l < "$HOME/npx.log")" -eq "$(grep -cv '^#' "$BRAIN/upstream-skills.txt")" ] || fail "installed upstream skills again: $(cat "$HOME/npx.log")"
-jq -e '[.hooks.SessionStart, .hooks.UserPromptSubmit, .hooks.PreToolUse, .hooks.PostToolUse, .hooks.Stop | length] == [2, 2, 0, 1, 1]' "$HOME/.claude/settings.json" > /dev/null || fail "hook duplicated"
+jq -e '[.hooks.SessionStart, .hooks.UserPromptSubmit, .hooks.PreToolUse, .hooks.PostToolUse, .hooks.Stop | length] == [2, 2, 0, 2, 1]' "$HOME/.claude/settings.json" > /dev/null || fail "hook duplicated"
 
 # A manual skill that an update made auto again is made manual again
 printf -- '---\nname: animate\ndisable-model-invocation: false\n---\nbody\n' > "$HOME/.claude/skills/animate/SKILL.md"
@@ -166,7 +166,7 @@ grep -q -- "-s grilling" "$HOME/npx.log" && fail "installed grilling over an exi
 # Without npx, upstream skills are skipped with a hint and the rest installs
 export HOME="$(mktemp -d)"
 nonpx="$(mktemp -d)"
-for tool in readlink basename dirname jq; do ln -s "$(command -v "$tool")" "$nonpx/$tool"; done
+for tool in readlink basename dirname jq uname tr; do ln -s "$(command -v "$tool")" "$nonpx/$tool"; done
 message="$(PATH="$nonpx:/bin" "$BRAIN/install.sh" 2>&1)" || fail "install without npx failed: $message"
 echo "$message" | grep -q "npx is missing" || fail "hint should name npx: $message"
 [ "$(readlink "$HOME/.claude/CLAUDE.md")" = "$BRAIN/CLAUDE.md" ] || fail "CLAUDE.md not linked without npx"
