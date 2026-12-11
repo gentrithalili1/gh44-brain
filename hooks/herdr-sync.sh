@@ -12,9 +12,23 @@ marker="${TMPDIR:-/tmp}/gh44-turn-$session"
 reminded="${TMPDIR:-/tmp}/gh44-herdr-$session"
 [ -n "$session" ] && [ -f "$marker" ] || exit 0
 [ -f "$reminded" ] && [ "$reminded" -nt "$marker" ] && exit 0
-# Only the setup: Herdr writes runtime state (telemetry, view.json, .state) beside it all the time.
-changed="$(cd "$HERDR_DIR" && find keys.json settings.json installed.json layouts mods -newer "$marker" \
-  \( -type f -o -type l \) -not -path '*/.*' -not -name '*.bak*' -not -path '*/node_modules/*' -print -quit 2> /dev/null || true)"
+# Only the setup: Herdr writes runtime state (telemetry, view.json, .state) and its own type files (*.d.ts) beside it all the time.
+# A link into gh44-omnia (repo or worktree) is already recorded there, even when another session repoints it.
+# Herdr rewrites its built-in layouts at launch, within a second of creating its socket.
+LAUNCH_WINDOW_SECONDS=5
+mtime() { stat -c %Y "$1" 2> /dev/null || stat -f %m "$1" 2> /dev/null; }
+launched=""
+[ -e "$HERDR_DIR/herdr-app.sock" ] && launched="$(mtime "$HERDR_DIR/herdr-app.sock")"
+changed=""
+while IFS= read -r file; do
+  [ -L "$HERDR_DIR/$file" ] && case "$(readlink "$HERDR_DIR/$file")" in */gh44-omnia/*) continue ;; esac
+  if [ -n "$launched" ]; then
+    since_launch=$(($(mtime "$HERDR_DIR/$file") - launched))
+    [ "$since_launch" -ge 0 ] && [ "$since_launch" -le "$LAUNCH_WINDOW_SECONDS" ] && continue
+  fi
+  changed="$file" && break
+done < <(cd "$HERDR_DIR" && find keys.json settings.json installed.json layouts mods -newer "$marker" \
+  \( -type f -o -type l \) -not -path '*/.*' -not -name '*.bak*' -not -name '*.d.ts' -not -path '*/node_modules/*' -print 2> /dev/null || true)
 [ -n "$changed" ] || exit 0
 touch "$reminded"
 
