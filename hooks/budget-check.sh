@@ -2,7 +2,7 @@
 # SessionStart hook: tells Claude when the always-loaded core (CLAUDE.md plus rules)
 # grew past its budget, or when the inbox holds enough captured items to sort.
 file="${1:-$HOME/.claude/CLAUDE.md}"
-rules="${2:-$HOME/.claude/rules}"
+rules="${2:-$HOME/.claude/rules/gh44}"
 inbox="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/inbox.md"
 limit=160
 inbox_limit=10

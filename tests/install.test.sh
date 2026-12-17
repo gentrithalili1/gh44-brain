@@ -15,7 +15,28 @@ echo '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"plugin.sh
 "$BRAIN/install.sh" > /dev/null
 [ "$(readlink "$HOME/.claude/CLAUDE.md")" = "$BRAIN/CLAUDE.md" ] || fail "CLAUDE.md not linked"
 [ "$(readlink "$HOME/.claude/skills/gh44-learn")" = "$BRAIN/skills/meta/gh44-learn" ] || fail "learn not linked"
-[ "$(readlink "$HOME/.claude/rules")" = "$BRAIN/rules" ] || fail "rules not linked"
+[ -d "$HOME/.claude/rules" ] && [ ! -L "$HOME/.claude/rules" ] || fail "rules must be a real folder"
+[ "$(readlink "$HOME/.claude/rules/gh44")" = "$BRAIN/rules" ] || fail "brain rules not linked as rules/gh44"
+[ -f "$HOME/.claude/rules/gh44/communication.md" ] || fail "brain rule file not visible"
+# Files other tools put in the rules folder stay there, and never reach the brain
+mkdir -p "$HOME/.claude/rules/join-backend" && echo fetched > "$HOME/.claude/rules/join-backend/backend-x.md"
+"$BRAIN/install.sh" > /dev/null
+[ "$(cat "$HOME/.claude/rules/join-backend/backend-x.md")" = fetched ] || fail "reinstall touched other tools' rules"
+[ ! -e "$BRAIN/rules/join-backend" ] || fail "other tools' rules leaked into the brain"
+
+# Old layouts are replaced (own HOME, so the checks below keep this one)
+(
+  export HOME="$(mktemp -d)"
+  mkdir -p "$HOME/.claude" && ln -s "$BRAIN/rules" "$HOME/.claude/rules"
+  "$BRAIN/install.sh" > /dev/null
+  [ -d "$HOME/.claude/rules" ] && [ ! -L "$HOME/.claude/rules" ] || fail "old folder link not replaced"
+  [ "$(readlink "$HOME/.claude/rules/gh44")" = "$BRAIN/rules" ] || fail "old folder link: brain rules not linked"
+  rm "$HOME/.claude/rules/gh44"
+  ln -s "$BRAIN/rules/code.md" "$HOME/.claude/rules/code.md"
+  "$BRAIN/install.sh" > /dev/null
+  [ ! -L "$HOME/.claude/rules/code.md" ] || fail "old per-file link left"
+  [ "$(readlink "$HOME/.claude/rules/gh44")" = "$BRAIN/rules" ] || fail "old per-file links: brain rules not linked"
+)
 [ "$(readlink "$HOME/.claude/skills/gh44-debug")" = "$BRAIN/skills/build/gh44-debug" ] || fail "debug not linked"
 [ "$(readlink "$HOME/.claude/agents/gh44-reviewer.md")" = "$BRAIN/agents/gh44-reviewer.md" ] || fail "reviewer agent not linked"
 jq -e --arg c "$BRAIN/hooks/budget-check.sh" \
@@ -103,7 +124,7 @@ seq 161 > "$HOME/big.md"
 bash -c "$command $HOME/big.md $HOME/no-rules" | grep -q "161 lines" || fail "hook command breaks on a path with a space"
 moved="$(mktemp -d)/moved"
 mv "$spaced" "$moved"
-rm "$HOME/.claude/CLAUDE.md" "$HOME/.claude/rules" "$HOME/.claude/skills/"*
+rm "$HOME/.claude/CLAUDE.md" && rm -rf "$HOME/.claude/rules" "$HOME/.claude/skills/"*
 "$moved/install.sh" > /dev/null
 jq -e --arg c "$moved/hooks/budget-check.sh" '[.hooks.SessionStart[].hooks[].command] == [$c]' "$HOME/.claude/settings.json" > /dev/null \
   || fail "moved brain left a stale hook: $(jq -c '.hooks' "$HOME/.claude/settings.json")"

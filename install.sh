@@ -142,8 +142,9 @@ if [ "${#crlf[@]}" -gt 0 ]; then
   fi
 fi
 
+# The brain owns one link in ~/.claude/rules, named gh44. Other files there belong to other tools and are never touched.
 sources=("$BRAIN/CLAUDE.md" "$BRAIN/rules")
-targets=("$CLAUDE_DIR/CLAUDE.md" "$CLAUDE_DIR/rules")
+targets=("$CLAUDE_DIR/CLAUDE.md" "$CLAUDE_DIR/rules/gh44")
 for skill in "$BRAIN"/skills/*/*/; do
   [ -d "$skill" ] || continue
   skill="${skill%/}"
@@ -164,6 +165,10 @@ if [ "$windows" = true ]; then
   { ln -s "$BRAIN" "$probe/link" 2> /dev/null && [ -L "$probe/link" ]; } || symlinks=false
   rm -rf "$probe"
 fi
+
+# Older installs linked ~/.claude/rules itself, or one link per rule file. Those links are ours and are replaced below.
+legacy_rules=false
+if linked_to "$CLAUDE_DIR/rules" "$BRAIN/rules"; then legacy_rules=true; fi
 
 # Check every target before linking anything, so a conflict never leaves a half install.
 # A link whose target no longer exists (the brain moved) is replaced.
@@ -198,8 +203,19 @@ make_link() {
   fi
 }
 
-mkdir -p "$CLAUDE_DIR/skills" "$CLAUDE_DIR/agents"
 linked=0
+if [ "$legacy_rules" = true ]; then
+  rm "$CLAUDE_DIR/rules"
+  linked=$((linked + 1))
+fi
+# Remove the old per-file rule links (any link that points into the brain's rules folder).
+for link in "$CLAUDE_DIR"/rules/*; do
+  [ -L "$link" ] || continue
+  case "$(readlink "$link")" in
+    "$BRAIN"/rules/*) rm "$link" && linked=$((linked + 1)) ;;
+  esac
+done
+mkdir -p "$CLAUDE_DIR/rules" "$CLAUDE_DIR/skills" "$CLAUDE_DIR/agents"
 for i in "${!targets[@]}"; do
   source="${sources[$i]}" target="${targets[$i]}"
   linked_to "$target" "$source" && continue
