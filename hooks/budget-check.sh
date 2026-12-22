@@ -15,7 +15,7 @@ done
 if [ "${#core[@]}" -gt 0 ]; then
   lines="$(awk 'END { print NR }' "${core[@]}")"
   if [ "$lines" -gt "$limit" ]; then
-    echo "gh44: core CLAUDE.md plus rules is $lines lines (budget $limit). Suggest /gh44-learn tidy to the user."
+    echo "gh44: the rules loaded in every session (CLAUDE.md plus rules/) are $lines lines, over the $limit-line budget; each line costs tokens on every turn. Suggest /gh44-learn tidy to the user: it moves what lint can check into lint rules and trims the rest."
   fi
 fi
 

@@ -183,7 +183,7 @@ Each runs in its own context and returns only a result. The long ones run in the
 
 | When            | Hook                                     | Does                                                                                                                     |
 | --------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Session start   | `budget-check.sh`                        | Warns when rules pass 160 lines or the inbox fills up                                                                    |
+| Session start   | `budget-check.sh`                        | Suggests `/gh44-learn tidy` when rules pass 160 lines, `/gh44-learn ingest` when the inbox holds 10 items                 |
 | Every prompt    | `capture-corrections.sh`, `mark-turn.sh` | Saves short corrections to the inbox; marks the turn start                                                               |
 | After a TS edit | `check-code.sh`                          | Fixes what ESLint can, quietly                                                                                           |
 | Herdr change    | `herdr-sync.sh`                          | Once per turn, when a Herdr setup file changed: record it in `gh44-omnia`                                               |
@@ -207,13 +207,16 @@ A repo's git-excluded `.worktree-setup.sh` replaces the default setup.
 
 ## Learning
 
-gh44-brain gets better every time I correct it.
+Corrections become rules, and rules a linter can check become lint rules.
 
-1. **Capture.** A short prompt starting with _don't, never, always, stop, prefer_ or _not like this_ is saved to `inbox.md`.
-2. **Learn.** Claude writes the rule to the right place here, commits and pushes. When unsure, it asks first.
-3. **Ingest.** `/gh44-learn ingest` sorts what is left in the inbox, including notes and links I paste there.
-4. **Tidy.** `/gh44-learn tidy` merges duplicates, drops stale rules and keeps the core under 160 lines.
-5. **Retro.** `/gh44-learn retro` looks back over a session for friction I never corrected and proposes fixes. Gaps in a team repo come back as suggestions only.
+**Budget.** `CLAUDE.md` plus `rules/` load into every session, so every line costs tokens on every turn and thins attention on the rest. They stay at 160 lines or fewer; past that, a session-start note suggests `/gh44-learn tidy`. Lint rules cost no tokens, so moving a rule into lint frees budget.
+
+1. **Capture.** A short prompt starting with _don't, never, always, stop, prefer_ or _not like this_ is saved to `inbox.md`, and Claude learns it in the same session.
+2. **Route.** Each lesson goes to the first place that fits: one repo's memory, a lint rule or hook, a skill, or `rules/`. Every lesson is checked for lint first; a rule lint enforces has no text left in `rules/`.
+3. **Approve.** Claude shows the exact text and where it goes, writes it after approval, runs the tests, commits and pushes. A rule stated plainly is written without asking.
+4. **Ingest.** `/gh44-learn ingest` sorts what is left in the inbox, including pasted notes and links.
+5. **Tidy.** `/gh44-learn tidy` first sweeps the rules, the review checklist, `log.md` and recent review comments for anything lint can check, and proposes each as a table row. Then it merges duplicates, drops stale rules and gets back under 160 lines.
+6. **Retro.** `/gh44-learn retro` looks back over a session for friction nobody corrected and proposes fixes. Gaps in a team repo come back as suggestions only.
 
 Every change is recorded in [`log.md`](log.md).
 
