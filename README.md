@@ -4,7 +4,7 @@
 
 **Gentrit's personal agent brain for Claude Code.**
 
-Clone it once and every Claude Code session, in any repository, works the way I do: same rules, same workflow, same code conventions. Lint hooks check the code for free, and it learns from my corrections.
+Clone it once and every Claude Code session, in any repository, works the same; same rules, same workflow, same code conventions. Lint hooks check the code for free, and it learns from the corrections.
 
 ```bash
 git clone git@github.com:gentrithalili1/gh44-brain.git && gh44-brain/install.sh
@@ -25,7 +25,7 @@ flowchart LR
     C --> S((Claude Code session<br/>in any repo))
     U --> S
     H --> S
-    S -->|my correction| N[inbox.md]
+    S -->|correction| N[inbox.md]
     N -->|/gh44-learn| R[new rule in gh44-brain]
     R -->|commit + push| C
 ```
@@ -35,7 +35,7 @@ flowchart LR
 | 🧭 **Rules**: how I work and how I write code       | `rules/`                             | Every session (under 160 lines) |
 | 🧰 **Skills**: the workflow steps                   | `skills/` + [Matt's skills](#skills) | When used                       |
 | 🤖 **Agents**: build, research, review and verify in the background | `agents/`              | When used                       |
-| 🔍 **Lint + hooks**: my conventions as ESLint rules | `lint/`, `hooks/`                    | Free, no tokens                 |
+| 🔍 **Lint + hooks**: conventions as ESLint rules | `lint/`, `hooks/`                    | Free, no tokens                 |
 | 🧠 **Learning**: corrections become rules           | `/gh44-learn`                        | When learning                   |
 
 Everything is linked, not copied: editing this repo changes every session at once.
