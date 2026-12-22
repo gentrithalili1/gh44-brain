@@ -17,13 +17,16 @@ Two axes, reported separately so one cannot mask the other: **Standards** (does 
 
 - A PR link or number: `gh pr diff <n>` and `gh pr view <n> --json title,body,author,headRefName,headRefOid`.
 - A PR he already reviewed (his threads or reviews exist on it): run **Follow-up** below first, then review only the commits since his last review (`git diff <his last review's commit>..<head>`).
+- A fixed point (a commit, tag or branch, "since abc123"): `git diff $(git merge-base <ref> HEAD)`, plus untracked files as below.
 - Nothing given: the current branch against its base, `git diff $(git merge-base origin/main HEAD)`, plus untracked files (`git ls-files --others --exclude-standard`), each read in full as a new file.
+
+Before reading or dispatching, check that the PR or ref resolves and the diff or untracked list is non-empty; otherwise stop and say which one failed.
 
 Read the changed files around each hunk before commenting.
 
 ## Run in a fresh context
 
-Quick runs inline; skip this section. Unless you are the `gh44-reviewer` agent, find the spec first: the approved plan's acceptance criteria in this session; else the ticket linked in the PR body or named in the branch (`ABC-123`), read-only from Linear. Dispatch the agent with the input, the depth and the spec's criteria, and wait for its review. Show its output to him unchanged, then do the Finish step yourself. With `--split`, run Split below instead of the single agent.
+Quick runs inline; skip this section. Unless you are the `gh44-reviewer` agent, find the spec first, first match wins: the approved plan's acceptance criteria in this session; a spec path he passed; the ticket linked in the PR body or named in the branch or commit messages (`ABC-123`, `#123`), read-only from Linear or GitHub; a file under `docs/` or `specs/` that matches the branch or feature. Nothing found: ask him once where it is; if there is none, review without it. Dispatch the agent with the input, the depth and the spec's criteria, and wait for its review. Show its output to him unchanged, then do the Finish step yourself. With `--split`, run Split below instead of the single agent.
 
 ## Split
 
@@ -97,6 +100,7 @@ Fowler's smells (_Refactoring_, ch. 3), always 🔵 suggestion, named as a heuri
 - **Duplicated Code**: the same logic shape in more than one hunk or file of the change → extract the shared shape.
 - **Data Clumps**: the same few props or params travelling together → one type.
 - **Primitive Obsession**: a string or number standing in for a domain concept → its own small type or union.
+- **Repeated Switches**: the same `switch` or `if` chain on one union in more than one place → one `as const` map both share.
 - **Speculative Generality**: options, params or abstractions the ticket does not need → inline until a real need shows.
 - **Shotgun Surgery**: one logical change forcing scattered edits → gather what changes together.
 - **Divergent Change**: one file edited for several unrelated reasons → split it.
