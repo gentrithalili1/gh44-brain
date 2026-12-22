@@ -99,7 +99,7 @@ In workflow order. _You type_ = only runs when you call it. _Auto_ = Claude also
 | `/gh44-create-pr`                              | Auto     | Verifies, commits, pushes, opens the PR; Matt's `pr` writes the body.                                                                                                                                           |
 | `/gh44-address-review [pr]`                    | You type | Works through review comments and failing CI on your PR; pushes on "ship", replies left pending.                                                                                                                 |
 | `/gh44-handoff [next focus]`                   | You type | Runs Matt's `handoff`, then prints the commands to continue in a fresh session.                                                                                                                                 |
-| `/gh44-learn` · `ingest` · `tidy` · `retro`    | Auto     | Turns corrections into rules (see [Learning](#learning)).                                                                                                                                                       |
+| `/gh44-learn` · `session`                      | You type | Reviews the inbox and the rules in one table; `session` looks back over a chat (see [Learning](#learning)).                                                                                                                                                      |
 
 <br><br>
 
@@ -183,8 +183,8 @@ Each runs in its own context and returns only a result. The long ones run in the
 
 | When            | Hook                                     | Does                                                                                                                     |
 | --------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Session start   | `budget-check.sh`                        | Suggests `/gh44-learn tidy` when rules pass 160 lines, `/gh44-learn ingest` when the inbox holds 10 items                 |
-| Every prompt    | `capture-corrections.sh`, `mark-turn.sh` | Saves short corrections to the inbox; marks the turn start                                                               |
+| Session start   | `budget-check.sh`                        | Suggests `/gh44-learn` when rules pass 160 lines or the inbox holds 10 items                                             |
+| Every prompt    | `capture-corrections.sh`, `mark-turn.sh` | Saves short corrections to the inbox for `/gh44-learn`; marks the turn start                                                               |
 | After a TS edit | `check-code.sh`                          | Fixes what ESLint can, quietly                                                                                           |
 | Herdr change    | `herdr-sync.sh`                          | Once per turn, when a Herdr setup file changed: record it in `gh44-omnia`                                               |
 | End of turn     | `check-changed.sh`                       | Reports what is left in the TS files changed this turn                                                                   |
@@ -207,16 +207,18 @@ A repo's git-excluded `.worktree-setup.sh` replaces the default setup.
 
 ## Learning
 
-Corrections become rules, and rules a linter can check become lint rules.
+Corrections collect in an inbox while you work. One command turns them into rules, and rules a linter can check into lint rules.
 
-**Budget.** `CLAUDE.md` plus `rules/` load into every session, so every line costs tokens on every turn and thins attention on the rest. They stay at 160 lines or fewer; past that, a session-start note suggests `/gh44-learn tidy`. Lint rules cost no tokens, so moving a rule into lint frees budget.
+**Budget.** `CLAUDE.md` plus `rules/` load into every session, so every line costs tokens on every turn and thins attention on the rest. They stay at 160 lines or fewer. Lint rules cost no tokens, so moving a rule into lint frees budget.
 
-1. **Capture.** A short prompt starting with _don't, never, always, stop, prefer_ or _not like this_ is saved to `inbox.md`, and Claude learns it in the same session.
-2. **Route.** Each lesson goes to the first place that fits: one repo's memory, a lint rule or hook, a skill, or `rules/`. Every lesson is checked for lint first; a rule lint enforces has no text left in `rules/`.
-3. **Approve.** Claude shows the exact text and where it goes, writes it after approval, runs the tests, commits and pushes. A rule stated plainly is written without asking.
-4. **Ingest.** `/gh44-learn ingest` sorts what is left in the inbox, including pasted notes and links.
-5. **Tidy.** `/gh44-learn tidy` first sweeps the rules, the review checklist, `log.md` and recent review comments for anything lint can check, and proposes each as a table row. Then it merges duplicates, drops stale rules and gets back under 160 lines.
-6. **Retro.** `/gh44-learn retro` looks back over a session for friction nobody corrected and proposes fixes. Gaps in a team repo come back as suggestions only.
+| When | What happens |
+| --- | --- |
+| You correct Claude | Saved to `inbox.md`: a short prompt starting with _don't, never, always, stop, prefer_ or _not like this_ by a hook, anything else by Claude. Claude does the task; no rule is written yet. |
+| You paste a note or link into `inbox.md` | Reviewed with the rest. |
+| You say "learn this" | Written now, committed and pushed. Claude asks first only when unsure. |
+| `/gh44-learn` | Reviews the inbox, sweeps the rules for anything lint can check, and finds duplicates, stale rules and budget overruns. One table, one row per finding: **add**, **lint**, **merge**, **remove**, **move** or **drop**. Answer `all`, numbers or an edit; picks are applied, tested, committed and pushed, and the inbox is emptied. |
+| `/gh44-learn session` | Looks back over a chat for friction nobody corrected and proposes fixes in the same table. Gaps in a team repo come back as suggestions only. |
+| Session start | A note suggests `/gh44-learn` when the inbox holds 10 items or the rules pass 160 lines. |
 
 Every change is recorded in [`log.md`](log.md).
 

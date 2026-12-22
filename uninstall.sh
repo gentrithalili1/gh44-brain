@@ -60,7 +60,7 @@ if [ "$remove_repo" = true ]; then
   fi
   # inbox.md is gitignored, so its items exist nowhere else.
   if [ -f "$BRAIN/inbox.md" ] && sed -n "/$INBOX_MARKER/,\$p" "$BRAIN/inbox.md" | tail -n +2 | grep -q '[^[:space:]]'; then
-    problems+=("items left in inbox.md (run /gh44-learn ingest)")
+    problems+=("items left in inbox.md (run /gh44-learn)")
   fi
   if [ "${#problems[@]}" -gt 0 ]; then
     printf 'uninstall: not removing %s: %s\n' "$BRAIN" "$(IFS=,; echo "${problems[*]}" | sed 's/,/, /g')" >&2

@@ -13,7 +13,7 @@ send() { jq -n --arg prompt "$1" --arg cwd "/work/frontend" '{prompt: $prompt, c
 
 out="$(send "Don't add comments for new props")"
 grep -q "| frontend | Don't add comments for new props" "$copy/inbox.md" || fail "correction not captured: $(cat "$copy/inbox.md")"
-jq -e '.hookSpecificOutput.additionalContext | test("gh44-learn")' <<< "$out" > /dev/null || fail "hook must tell Claude to learn it: $out"
+jq -e '.hookSpecificOutput.additionalContext | test("gh44-learn")' <<< "$out" > /dev/null || fail "hook must point Claude at /gh44-learn: $out"
 
 send "  no, never use default exports" > /dev/null
 tail -1 "$copy/inbox.md" | grep -q "| no, never use default exports$" || fail "leading-space correction not captured or not trimmed"
