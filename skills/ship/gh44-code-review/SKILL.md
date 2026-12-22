@@ -1,6 +1,6 @@
 ---
 name: gh44-code-review
-description: 'Review code the way Gentrit (gentrithalili1) reviews: a PR, a branch or local changes, against the repo''s standards, his rules and the ticket. Use when he runs /gh44-code-review, or asks to review code "like me".'
+description: "Review code the way Gentrit (gentrithalili1) reviews: a PR, a branch or local changes, against the repo's standards, his rules and the ticket. Use when he runs /gh44-code-review, or asks to review code."
 ---
 
 # gh44 code review
@@ -133,33 +133,36 @@ Voice:
 
 A legend line, then one table per section, `### Standards` then `### Spec`, most severe first. Numbers run on across both tables, so he picks items by number. Then a **Details** block keyed by number.
 
-```md
+````md
 🔴 must fix · 🟡 non blocking · 🔵 suggestion · ⚪ nit
 
 ### Standards
 
-| # |   | Where | Comment | Source |
-|---|---|---|---|---|
-| 1 | 🔴 | `useThing.ts:12` | extra request every render, `country` is already on the entity no? | taste › extra requests |
-| 2 | 🟡 | `File.tsx:42` +1 | can we use the `useJobQuery` wrapper here? | AGENTS.md › data fetching |
-| 3 | ⚪ | `File.tsx:8` | leftover `console.log` | nits |
+| #   |     | Where            | Comment                                                            | Source                    |
+| --- | --- | ---------------- | ------------------------------------------------------------------ | ------------------------- |
+| 1   | 🔴  | `useThing.ts:12` | extra request every render, `country` is already on the entity no? | taste › extra requests    |
+| 2   | 🟡  | `File.tsx:42` +1 | can we use the `useJobQuery` wrapper here?                         | AGENTS.md › data fetching |
+| 3   | ⚪  | `File.tsx:8`     | leftover `console.log`                                             | nits                      |
 
 ### Spec
 
-| # |   | Where | Comment | Source |
-|---|---|---|---|---|
-| 4 | 🔴 | `JobForm.tsx:30` | ticket says salary is optional, form still requires it | ABC-123 › "Salary is optional" |
+| #   |     | Where            | Comment                                                | Source                         |
+| --- | --- | ---------------- | ------------------------------------------------------ | ------------------------------ |
+| 4   | 🔴  | `JobForm.tsx:30` | ticket says salary is optional, form still requires it | ABC-123 › "Salary is optional" |
 
 **Details**
 
 1. `src/hooks/useThing.ts:12`
    ```ts
-   const country = entity.country
+   const country = entity.country;
    ```
+````
+
 2. `src/components/File.tsx:42` · also at `src/components/File.tsx:57`
 3. `src/components/File.tsx:8`
 4. `src/pages/Job/JobForm.tsx:30`
-```
+
+````
 
 - **Where:** file name and line only; `+n` when the issue repeats elsewhere.
 - **Comment:** the exact text to post, one line, inline code only; escape `|` as `\|`.
@@ -197,7 +200,7 @@ For someone else's PR he already reviewed. Runs in this session.
 | 1 | ✅ | `File.tsx:42` | done, switched to `useJob` | nice, thanks! [abc1234](…) |
 | 2 | ↩️ | `useThing.ts:12` | it's needed for the modal | modal already gets it via props no? |
 | 3 | 🔔 | `JobCard.tsx:8` | (no reply) | this one still open? |
-```
+````
 
 Numbers run on into the review of new commits that follows, so one question covers both.
 
@@ -228,7 +231,12 @@ gh api repos/{owner}/{repo}/pulls/{n}/reviews --method POST --input review.json
 {
   "commit_id": "<headRefOid from gh pr view --json headRefOid>",
   "comments": [
-    { "path": "src/hooks/useThing.ts", "line": 12, "side": "RIGHT", "body": "extra request every render, `country` is already on the entity no?" }
+    {
+      "path": "src/hooks/useThing.ts",
+      "line": 12,
+      "side": "RIGHT",
+      "body": "extra request every render, `country` is already on the entity no?"
+    }
   ]
 }
 ```
