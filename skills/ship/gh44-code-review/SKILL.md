@@ -1,11 +1,11 @@
 ---
 name: gh44-code-review
-description: "Review code the way Gentrit (gentrithalili1) reviews: a PR, a branch or local changes, against the repo's standards, his rules and the ticket. Use when he runs /gh44-code-review, or asks to review code."
+description: "Review code the way the user reviews: a PR, a branch or local changes, against the repo's standards, the user's rules and the ticket. Use when the user runs /gh44-code-review, or asks to review code."
 ---
 
 # gh44 code review
 
-Two axes, reported separately so one cannot mask the other: **Standards** (does the code follow the rules that apply here?) and **Spec** (does it do what the ticket or plan asked?). The voice comes from his real review comments (57 comments on 31 PRs). Review what a person has to judge: anything tooling enforces (the repo's lint and types, and his lint hooks for casts, `any`, naming, effects, params, hook results, nested JSX ternaries, index keys and `&&` renders) is already covered, so skip it.
+Two axes, reported separately so one cannot mask the other: **Standards** (does the code follow the rules that apply here?) and **Spec** (does it do what the ticket or plan asked?). The voice comes from the user's real review comments (57 comments on 31 PRs). Review what a person has to judge: anything tooling enforces (the repo's lint and types, and the user's lint hooks for casts, `any`, naming, effects, params, hook results, nested JSX ternaries, index keys and `&&` renders) is already covered, so skip it.
 
 ## Depth
 
@@ -16,7 +16,7 @@ Two axes, reported separately so one cannot mask the other: **Standards** (does 
 ## Input
 
 - A PR link or number: `gh pr diff <n>` and `gh pr view <n> --json title,body,author,headRefName,headRefOid`.
-- A PR he already reviewed (his threads or reviews exist on it): run **Follow-up** below first, then review only the commits since his last review (`git diff <his last review's commit>..<head>`).
+- A PR the user already reviewed (the user's threads or reviews exist on it): run **Follow-up** below first, then review only the commits since the user's last review (`git diff <the user's last review's commit>..<head>`).
 - A fixed point (a commit, tag or branch, "since abc123"): `git diff $(git merge-base <ref> HEAD)`, plus untracked files as below.
 - Nothing given: the current branch against its base, `git diff $(git merge-base origin/main HEAD)`, plus untracked files (`git ls-files --others --exclude-standard`), each read in full as a new file.
 
@@ -26,7 +26,7 @@ Read the changed files around each hunk before commenting.
 
 ## Run in a fresh context
 
-Quick runs inline; skip this section. Unless you are the `gh44-reviewer` agent, find the spec first, first match wins: the approved plan's acceptance criteria in this session; a spec path he passed; the ticket linked in the PR body or named in the branch or commit messages (`ABC-123`, `#123`), read-only from Linear or GitHub; a file under `docs/` or `specs/` that matches the branch or feature. Nothing found: ask him once where it is; if there is none, review without it. Dispatch the agent with the input, the depth and the spec's criteria, and wait for its review. Show its output to him unchanged, then do the Finish step yourself. With `--split`, run Split below instead of the single agent.
+Quick runs inline; skip this section. Unless you are the `gh44-reviewer` agent, find the spec first, first match wins: the approved plan's acceptance criteria in this session; a spec path the user passed; the ticket linked in the PR body or named in the branch or commit messages (`ABC-123`, `#123`), read-only from Linear or GitHub; a file under `docs/` or `specs/` that matches the branch or feature. Nothing found: ask the user once where it is; if there is none, review without it. Dispatch the agent with the input, the depth and the spec's criteria, and wait for its review. Show its output to the user unchanged, then do the Finish step yourself. With `--split`, run Split below instead of the single agent.
 
 ## Split
 
@@ -77,11 +77,11 @@ Every new, moved or renamed file, checked against the repo's layout or, where it
 
 Done when every new or moved file has a verdict. A break here is 🟡 non blocking; it is a 🔴 only when the repo documents the rule.
 
-### 3. His rules, where the repo is silent
+### 3. The user's rules, where the repo is silent
 
-His rules in `~/.claude/rules/gh44/code.md` and `~/.claude/rules/gh44/structure.md`: logic that could stand alone as a hook or util, long hook names, state lifted too high, boolean piles instead of a status union, non-exhaustive `switch`, boolean props instead of a `variant`, wrong element or missing cheap a11y (`div` with `onClick`, input without a label, icon-only button without `aria-label`, focus lost when a dialog closes, a control the keyboard can't reach), magic values, swallowed errors, floating promises, and code left dead by the change.
+The user's rules in `~/.claude/rules/gh44/code.md` and `~/.claude/rules/gh44/structure.md`: logic that could stand alone as a hook or util, long hook names, state lifted too high, boolean piles instead of a status union, non-exhaustive `switch`, boolean props instead of a `variant`, wrong element or missing cheap a11y (`div` with `onClick`, input without a label, icon-only button without `aria-label`, focus lost when a dialog closes, a control the keyboard can't reach), magic values, swallowed errors, floating promises, and code left dead by the change.
 
-### 4. His taste, most frequent first
+### 4. The user's taste, most frequent first
 
 1. **Comments that repeat the code.** JSDoc or inline comments that restate the code, narrate the ticket or explain history: ask to remove them.
 2. **Re-created code.** A type, util, constant or validator that already exists in the repo or a shared package: point to it and ask to reuse or export it. Two places that must stay in sync should share one constant.
@@ -106,7 +106,7 @@ Fowler's smells (_Refactoring_, ch. 3), always 🔵 suggestion, named as a heuri
 - **Divergent Change**: one file edited for several unrelated reasons → split it.
 - **Middle Man**: a component, hook or function that only passes through → call the real target.
 
-He does not comment on tests, formatting, import order, i18n or styling tokens. Skip them unless something is broken.
+The user does not comment on tests, formatting, import order, i18n or styling tokens. Skip them unless something is broken.
 
 ### 6. Nits
 
@@ -135,7 +135,7 @@ Voice:
 
 ## Output
 
-A legend line, then one table per section, `### Standards` then `### Spec`, most severe first. Numbers run on across both tables, so he picks items by number. Then a **Details** block keyed by number.
+A legend line, then one table per section, `### Standards` then `### Spec`, most severe first. Numbers run on across both tables, so the user picks items by number. Then a **Details** block keyed by number.
 
 ````md
 🔴 must fix · 🟡 non blocking · 🔵 suggestion · ⚪ nit
@@ -167,30 +167,30 @@ A legend line, then one table per section, `### Standards` then `### Spec`, most
 
 - **Where:** file name and line only; `+n` when the issue repeats elsewhere.
 - **Comment:** the exact text to post, one line, inline code only; escape `|` as `\|`.
-- **Source:** short, for him only; it never goes into a posted comment.
+- **Source:** short, for the user only; it never goes into a posted comment.
 - **Details:** one line per item with the repo-relative `path:line` (clickable) and any `also at` paths; a code sketch goes in a fenced block under its line.
 - A section with nothing to report says so in one line instead of a table.
 
-After a `---` line, end with a bold one-line verdict in his style: "lgtm 👍🏼", "clean job 🔥", or "few non-blocking comments, otherwise lgtm!". Quick mode adds `(quick check)` to it.
+After a `---` line, end with a bold one-line verdict in the user's style: "lgtm 👍🏼", "clean job 🔥", or "few non-blocking comments, otherwise lgtm!". Quick mode adds `(quick check)` to it.
 
 ## Finish
 
 Whose code it is decides the ending. Compare the PR author (`author.login`) with `gh api user --jq .login`.
 
 - **Someone else's PR:** the Pending review below. Never edit their code.
-- **His own PR, or local changes:** ask with the question tool: **Apply all** (recommended; notes drop or change items, for example `skip 3, 5`) or **Skip**. Apply the picked ones, then run the `gh44-verifier` agent. Done when it returns `PASS`.
+- **The user's own PR, or local changes:** ask with the question tool: **Apply all** (recommended; notes drop or change items, for example `skip 3, 5`) or **Skip**. Apply the picked ones, then run the `gh44-verifier` agent. Done when it returns `PASS`.
 
 ## Follow-up
 
-For someone else's PR he already reviewed. Runs in this session.
+For someone else's PR the user already reviewed. Runs in this session.
 
-1. **Gather** with `gh api graphql`: `reviewThreads` with `id`, `isResolved`, path, line and every comment's author, body and date; his reviews with their `commit.oid`. Keep all his unresolved threads, also those where the last comment is his: the author may have fixed them silently or ignored them.
+1. **Gather** with `gh api graphql`: `reviewThreads` with `id`, `isResolved`, path, line and every comment's author, body and date; the user's reviews with their `commit.oid`. Keep all the user's unresolved threads, also those where the last comment is the user's: the author may have fixed them silently or ignored them.
 2. **Take per thread**, after reading the code at that line on the head commit:
-   - ✅ **fixed**: the ask is done, with or without a reply. Reply "nice, thanks!" or similar plus the fixing commit as a short link, and resolve. The commit: the one since his review that touched that line (`git log <his review commit>..<head> -L <line>,<line>:<path>`), linked as `[abc1234](<pr url>/commits/<full sha>)`.
+   - ✅ **fixed**: the ask is done, with or without a reply. Reply "nice, thanks!" or similar plus the fixing commit as a short link, and resolve. The commit: the one since the user's review that touched that line (`git log <the user's review commit>..<head> -L <line>,<line>:<path>`), linked as `[abc1234](<pr url>/commits/<full sha>)`.
    - 🤝 **agree**: their push back holds. Reply "fair, let's keep it", and resolve.
    - ↩️ **hold**: the issue stands. Reply with the reason in one line, keep open.
    - ❓ **answer**: they asked something. Answer it, keep open.
-   - 🔔 **nudge**: no reply and no commit since his comment touched that line. Ping in one line ("this one still open?"), keep open.
+   - 🔔 **nudge**: no reply and no commit since the user's comment touched that line. Ping in one line ("this one still open?"), keep open.
 3. **Show** one table, legend above, in the voice of "How to write the comments":
 
 ```md
@@ -205,15 +205,15 @@ For someone else's PR he already reviewed. Runs in this session.
 
 Numbers run on into the review of new commits that follows, so one question covers both.
 
-4. **Post** with the Pending review question. Thread replies go into the same pending review: GraphQL `addPullRequestReview` (no `event`), then `addPullRequestReviewThreadReply` per thread with that review's id. Resolve the ✅ and 🤝 threads with `resolveReviewThread` only after the review is created; resolving shows at once, replies show when he submits.
+4. **Post** with the Pending review question. Thread replies go into the same pending review: GraphQL `addPullRequestReview` (no `event`), then `addPullRequestReviewThreadReply` per thread with that review's id. Resolve the ✅ and 🤝 threads with `resolveReviewThread` only after the review is created; resolving shows at once, replies show when the user submits.
 
 ## Pending review
 
-He approves what goes to GitHub: post only what he picks. Show him the full review first, then ask with the question tool, with the full review in each option's `preview` too, so he sees it while he picks. Notes on his pick edit the set before posting: `skip 2, 4`, `only 1, 3`, `3: <new text>`.
+The user approves what goes to GitHub: post only what the user picks. Show the user the full review first, then ask with the question tool, with the full review in each option's `preview` too, so the user sees it while the user picks. Notes on the user's pick edit the set before posting: `skip 2, 4`, `only 1, 3`, `3: <new text>`.
 
 At least one comment:
 
-1. **Pending review**: the comments go into a draft he submits on GitHub. Recommended when any item is 🔴.
+1. **Pending review**: the comments go into a draft the user submits on GitHub. Recommended when any item is 🔴.
 2. **Approve with comments**: one call with `"event": "APPROVE"` and the verdict as `body`; posts at once. Recommended when nothing is 🔴.
 3. **Skip**: post nothing.
 
@@ -222,7 +222,7 @@ No comments:
 1. **Approve PR** (recommended): `gh pr review <n> --approve --body "<verdict>"`. Done when gh confirms the approval; reply with the PR link.
 2. **Skip**: post nothing.
 
-A pending review is a draft only he can see; he edits, picks Approve / Comment / Request changes and submits it on GitHub. Create it with one call and no `event` field, which is what keeps it pending (approve with comments adds `"event": "APPROVE"` and `"body"`):
+A pending review is a draft only the user can see; they edit, picks Approve / Comment / Request changes and submits it on GitHub. Create it with one call and no `event` field, which is what keeps it pending (approve with comments adds `"event": "APPROVE"` and `"body"`):
 
 ```sh
 gh api repos/{owner}/{repo}/pulls/{n}/reviews --method POST --input review.json
@@ -242,6 +242,6 @@ gh api repos/{owner}/{repo}/pulls/{n}/reviews --method POST --input review.json
 - Use `start_line` + `line` for a comment on a range, `"side": "LEFT"` for a deleted line.
 - Inline comments only land on lines inside the diff. Put any item outside it in the review `body` as `path:line` plus the comment.
 - Write `review.json` to a temp dir and delete it after.
-- GitHub allows one pending review per person per PR. On a 422 about an existing pending review, tell him to submit or discard it and offer to retry.
+- GitHub allows one pending review per person per PR. On a 422 about an existing pending review, tell the user to submit or discard it and offer to retry.
 
-Done when the call returns `"state": "PENDING"` (or `"APPROVED"` for approve with comments): reply with the PR link and the count of comments posted; for a pending review, remind him to submit it on GitHub.
+Done when the call returns `"state": "PENDING"` (or `"APPROVED"` for approve with comments): reply with the PR link and the count of comments posted; for a pending review, remind the user to submit it on GitHub.

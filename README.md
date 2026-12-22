@@ -2,7 +2,7 @@
 
 # gh44-brain
 
-**Gentrit's personal agent brain for Claude Code.**
+**A personal agent brain for Claude Code.**
 
 Clone it once and every Claude Code session, in any repository, works the same; same rules, same workflow, same code conventions. Lint hooks check the code for free, and it learns from the corrections.
 
@@ -11,6 +11,8 @@ git clone git@github.com:gentrithalili1/gh44-brain.git && gh44-brain/install.sh
 ```
 
 > The repository's own `CLAUDE.md` / `AGENTS.md` always wins on code conventions. gh44-brain fills the gaps.
+
+**Use it yourself:** fork it, then clone your fork and run `install.sh`. On a fork, it asks who you are and writes that into `CLAUDE.md`. The skills, agents and hooks work for anyone; the rules in `rules/` are Gentrit's, a starting point to keep, edit or delete. `/gh44-learn` commits and pushes to your fork, so the brain adapts to you over time. Clear `log.md` to start your own history.
 
 <br>
 <br>

@@ -9,4 +9,4 @@ If given a Linear ticket, read it first (read-only) and name the question the pr
 
 Then call the Skill tool with "prototype".
 
-Linear stays read-only: where it says to leave a pointer on the issue, tell him the `prototype/<name>` branch and the verdict instead, so `/gh44-plan` builds on them.
+Linear stays read-only: where it says to leave a pointer on the issue, tell the user the `prototype/<name>` branch and the verdict instead, so `/gh44-plan` builds on them.

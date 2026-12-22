@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Build what the approved `/gh44-plan` in this session describes. With no plan, build the ticket or task passed as the argument; when that is clearly more than one slice, suggest `/gh44-plan` first and wait.
 
-With no plan, first write 2-4 acceptance criteria from the ticket or task, and ask its open questions with the question tool (up to 4; more: suggest `/gh44-clarify` and wait). Show the criteria in one block and build once he confirms; they go to the implementer and are the spec the reviewer checks in step 3.
+With no plan, first write 2-4 acceptance criteria from the ticket or task, and ask its open questions with the question tool (up to 4; more: suggest `/gh44-clarify` and wait). Show the criteria in one block and build once the user confirms; they go to the implementer and are the spec the reviewer checks in step 3.
 
 Read-only on Linear and Sentry. Leave every change uncommitted: `/gh44-create-pr` commits and pushes.
 
@@ -21,25 +21,25 @@ Name: the name passed, else the ticket ID (`ABC-123` from a Linear link, `sentry
 - **`git worktree list` has the branch `<name>`:** `EnterWorktree` with its path.
 - **Otherwise:** `git worktree add --no-track <dir>/<name> -b <name> <base>`, where `<dir>` is what the repo's `CLAUDE.md`/`AGENTS.md` says, else `.worktrees`. `EnterWorktree` with that path, then run `<prepare> <path> <main checkout>` in the background; check it finished before running code.
 
-Tell him the worktree path and branch in one line.
+Tell the user the worktree path and branch in one line.
 
 ## 2. Build
 
 A Sentry link without a plan is a bug: load `gh44-debug` first; its fix becomes the slice.
 
-**In the background (default):** dispatch the `gh44-implementer` agent with the approved plan word for word, every decision from this conversation the plan does not hold, and the ticket ID. Tell him it is running and that you are free to talk. While it runs:
+**In the background (default):** dispatch the `gh44-implementer` agent with the approved plan word for word, every decision from this conversation the plan does not hold, and the ticket ID. Tell the user it is running and that you are free to talk. While it runs:
 
-- Talk and plan with him; leave the code to the implementer.
-- A change he agrees to: summarize it, and once he approves, send it to the implementer with SendMessage. If it already finished, SendMessage resumes it with the change.
-- When it reports **blocked**, ask him, then send his answer the same way.
+- Talk and plan with the user; leave the code to the implementer.
+- A change the user agrees to: summarize it, and once the user approves, send it to the implementer with SendMessage. If it already finished, SendMessage resumes it with the change.
+- When it reports **blocked**, ask the user, then send the user's answer the same way.
 
-**With `--here`:** build in this session yourself, following the Build section of `~/.claude/agents/gh44-implementer.md`, and tell him each slice in one line as it lands. When the plan turns out wrong, stop and ask him.
+**With `--here`:** build in this session yourself, following the Build section of `~/.claude/agents/gh44-implementer.md`, and tell the user each slice in one line as it lands. When the plan turns out wrong, stop and ask the user.
 
 Done when the implementer reports done, or every slice is green here.
 
 ## 3. Verify and review
 
-Run two agents in parallel: `gh44-verifier`, and `gh44-reviewer` on the local changes with the plan's acceptance criteria. Then, in one round, fix every failure the change caused and apply the review comments that have one clear fix. Run `gh44-verifier` again until it returns `PASS`. Keep the judgement calls for him, numbered.
+Run two agents in parallel: `gh44-verifier`, and `gh44-reviewer` on the local changes with the plan's acceptance criteria. Then, in one round, fix every failure the change caused and apply the review comments that have one clear fix. Run `gh44-verifier` again until it returns `PASS`. Keep the judgement calls for the user, numbered.
 
 ## 4. Report
 
@@ -52,4 +52,4 @@ Run two agents in parallel: `gh44-verifier`, and `gh44-reviewer` on the local ch
 Next: `/gh44-create-pr`
 ```
 
-When he picks judgement calls ("apply 1 and 3"), apply them and run `gh44-verifier` again.
+When the user picks judgement calls ("apply 1 and 3"), apply them and run `gh44-verifier` again.

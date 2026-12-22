@@ -31,7 +31,7 @@ Order the slices so every slice lands after the slices it depends on.
 
 When the work is a single slice, say the task is small and skip to `/gh44-implement`.
 
-More than 6 slices: the ticket is too big for one session. Group the slices into sub-tickets, each shippable on its own, and present the split below instead of the plan. Once he has created them, plan only the first one.
+More than 6 slices: the ticket is too big for one session. Group the slices into sub-tickets, each shippable on its own, and present the split below instead of the plan. Once the user has created them, plan only the first one.
 
 ```md
 **Too big for one session:** <n> tasks. Suggested split:
@@ -69,4 +69,4 @@ Then ask: change the approach, the test spot, or any task?
 
 ## 5. Approve
 
-Revise until he approves; approving also confirms the seam for `tdd`. The approved plan stays in this session as the brief for `/gh44-implement`, which builds the tasks in order. For a fresh session, `/gh44-handoff` carries it.
+Revise until the user approves; approving also confirms the seam for `tdd`. The approved plan stays in this session as the brief for `/gh44-implement`, which builds the tasks in order. For a fresh session, `/gh44-handoff` carries it.

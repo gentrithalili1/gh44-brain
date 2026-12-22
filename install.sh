@@ -72,7 +72,7 @@ ok() { printf '%s✓%s %s\n' "$green" "$reset" "$1"; }
 failed() { printf '%s✗%s %s\n' "$red" "$reset" "$1"; }
 changed() { [ "$1" -gt 0 ] && printf ' (%s changed)' "$1" || true; }
 
-printf '\n%sgh44-brain%s %s· Gentrit'"'"'s personal agent brain%s\n\n' "$bold" "$reset" "$dim" "$reset"
+printf '\n%sgh44-brain%s %s· a personal agent brain%s\n\n' "$bold" "$reset" "$dim" "$reset"
 
 step 1 Tools
 missing=()
@@ -353,6 +353,21 @@ for script in load-structure.sh worktree-keyword.sh; do
 done
 changes=$((changes + added))
 ok "6 hooks$(changed "$added")"
+
+# A fork still introduces Gentrit in CLAUDE.md: ask who uses it, so Claude knows who it works with.
+owner_line="- I'm Gentrit, a senior frontend engineer working mostly in React and TypeScript"
+if grep -qxF -- "$owner_line" "$BRAIN/CLAUDE.md" && ! git -C "$BRAIN" remote get-url origin 2> /dev/null | grep -q '[:/]gentrithalili1/'; then
+  if [ -t 0 ]; then
+    printf '\nWho are you? One line for CLAUDE.md, for example "I'"'"'m Ana, a backend engineer working in Go": '
+    read -r who
+    if [ -n "$who" ]; then
+      awk -v old="$owner_line" -v new="- $who" '$0 == old { print new; next } { print }' "$BRAIN/CLAUDE.md" > "$BRAIN/CLAUDE.md.tmp" && mv "$BRAIN/CLAUDE.md.tmp" "$BRAIN/CLAUDE.md"
+      changes=$((changes + 1))
+    fi
+  else
+    echo "install: CLAUDE.md still introduces Gentrit; put yourself in its \"Who am I\" line" >&2
+  fi
+fi
 
 if [ "$changes" -eq 0 ]; then
   printf '\n%sUp to date.%s\n\n' "$bold" "$reset"

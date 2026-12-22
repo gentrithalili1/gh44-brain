@@ -53,12 +53,12 @@ Draft a reply per item, in the voice of the "How to write the comments" section 
 Review the changes in your editor, then say "ship".
 ```
 
-On changes he asks for, apply them and run `gh44-verifier` again.
+On changes the user asks for, apply them and run `gh44-verifier` again.
 
 ## 6. Ship (after "ship")
 
 1. Commit in the repo's style as one commit for the round, then `git push`.
 2. Create a pending review: GraphQL `addPullRequestReview` with the PR `id` and no `event`. Add each thread reply with `addPullRequestReviewThreadReply` and that review's id. Replies to top-level comments go in the review body, quoting the comment they answer.
-3. On any API error, stop and give him the drafts to paste.
+3. On any API error, stop and give the user the drafts to paste.
 
 Reply with the PR link, the counts (fixed, pushed back, questions), and: "submit the pending review on GitHub as Comment, then re-request review".
