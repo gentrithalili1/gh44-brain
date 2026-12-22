@@ -1,6 +1,6 @@
 ---
 name: gh44-code-review
-description: Review code the way Gentrit (gentrithalili1) reviews: a PR, a branch or local changes, against the repo's standards, his rules and the ticket. Use when he runs /gh44-code-review, or asks to review code "like me".
+description: "Review code the way Gentrit (gentrithalili1) reviews: a PR, a branch or local changes, against the repo's standards, his rules and the ticket. Use when he runs /gh44-code-review, or asks to review code."
 ---
 
 # gh44 code review
@@ -137,7 +137,7 @@ Voice:
 
 A legend line, then one table per section, `### Standards` then `### Spec`, most severe first. Numbers run on across both tables, so he picks items by number. Then a **Details** block keyed by number.
 
-```md
+````md
 🔴 must fix · 🟡 non blocking · 🔵 suggestion · ⚪ nit
 
 ### Standards
@@ -163,7 +163,7 @@ A legend line, then one table per section, `### Standards` then `### Spec`, most
 2. `src/components/File.tsx:42` · also at `src/components/File.tsx:57`
 3. `src/components/File.tsx:8`
 4. `src/pages/Job/JobForm.tsx:30`
-```
+````
 
 - **Where:** file name and line only; `+n` when the issue repeats elsewhere.
 - **Comment:** the exact text to post, one line, inline code only; escape `|` as `\|`.
