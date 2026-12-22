@@ -26,7 +26,7 @@ flowchart LR
     U --> S
     H --> S
     S -->|correction| N[inbox.md]
-    N -->|/gh44-learn| R[new rule in gh44-brain]
+    N -->|/gh44-learn review| R[new rule in gh44-brain]
     R -->|commit + push| C
 ```
 
@@ -99,7 +99,7 @@ In workflow order. _You type_ = only runs when you call it. _Auto_ = Claude also
 | `/gh44-create-pr`                              | Auto     | Verifies, commits, pushes, opens the PR; Matt's `pr` writes the body.                                                                                                                                           |
 | `/gh44-address-review [pr]`                    | You type | Works through review comments and failing CI on your PR; pushes on "ship", replies left pending.                                                                                                                 |
 | `/gh44-handoff [next focus]`                   | You type | Runs Matt's `handoff`, then prints the commands to continue in a fresh session.                                                                                                                                 |
-| `/gh44-learn` · `session`                      | You type | Reviews the inbox and the rules in one table; `session` looks back over a chat (see [Learning](#learning)).                                                                                                                                                      |
+| `/gh44-learn review` · `retro` · `<text>`      | You type | `review` goes through the inbox and the rules in one table; `retro` looks back over a chat; `<text>` learns it now (see [Learning](#learning)).                                                                                                                                                      |
 
 <br><br>
 
@@ -183,8 +183,8 @@ Each runs in its own context and returns only a result. The long ones run in the
 
 | When            | Hook                                     | Does                                                                                                                     |
 | --------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Session start   | `budget-check.sh`                        | Suggests `/gh44-learn` when rules pass 160 lines or the inbox holds 10 items                                             |
-| Every prompt    | `capture-corrections.sh`, `mark-turn.sh` | Saves short corrections to the inbox for `/gh44-learn`; marks the turn start                                                               |
+| Session start   | `budget-check.sh`                        | Suggests `/gh44-learn review` when rules pass 160 lines or the inbox holds 10 items                                             |
+| Every prompt    | `capture-corrections.sh`, `mark-turn.sh` | Saves short corrections to the inbox for `/gh44-learn review`; marks the turn start                                                               |
 | After a TS edit | `check-code.sh`                          | Fixes what ESLint can, quietly                                                                                           |
 | Herdr change    | `herdr-sync.sh`                          | Once per turn, when a Herdr setup file changed: record it in `gh44-omnia`                                               |
 | End of turn     | `check-changed.sh`                       | Reports what is left in the TS files changed this turn                                                                   |
@@ -215,10 +215,10 @@ Corrections collect in an inbox while you work. One command turns them into rule
 | --- | --- |
 | You correct Claude | Saved to `inbox.md`: a short prompt starting with _don't, never, always, stop, prefer_ or _not like this_ by a hook, anything else by Claude. Claude does the task; no rule is written yet. |
 | You paste a note or link into `inbox.md` | Reviewed with the rest. |
-| You say "learn this" | Written now, committed and pushed. Claude asks first only when unsure. |
-| `/gh44-learn` | Reviews the inbox, sweeps the rules for anything lint can check, and finds duplicates, stale rules and budget overruns. One table, one row per finding: **add**, **lint**, **merge**, **remove**, **move** or **drop**. Answer `all`, numbers or an edit; picks are applied, tested, committed and pushed, and the inbox is emptied. |
-| `/gh44-learn session` | Looks back over a chat for friction nobody corrected and proposes fixes in the same table. Gaps in a team repo come back as suggestions only. |
-| Session start | A note suggests `/gh44-learn` when the inbox holds 10 items or the rules pass 160 lines. |
+| `/gh44-learn <text>` or "learn this" | Written now, committed and pushed. Claude asks first only when unsure. |
+| `/gh44-learn review` | Goes through the inbox, sweeps the rules for anything lint can check, and finds duplicates, stale rules and budget overruns. One table, one row per finding: **add**, **lint**, **merge**, **remove**, **move** or **drop**. Answer `all`, numbers or an edit; picks are applied, tested, committed and pushed, and the inbox is emptied. |
+| `/gh44-learn retro` | Looks back over a chat for friction nobody corrected and proposes fixes in the same table. Gaps in a team repo come back as suggestions only. |
+| Session start | A note suggests `/gh44-learn review` when the inbox holds 10 items or the rules pass 160 lines. |
 
 Every change is recorded in [`log.md`](log.md).
 

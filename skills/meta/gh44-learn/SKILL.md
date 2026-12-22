@@ -1,17 +1,17 @@
 ---
 name: gh44-learn
-description: 'Save how Gentrit works into the brain repo. Use when he says "learn this" or "remember this", or runs /gh44-learn or /gh44-learn session.'
+description: 'Save how Gentrit works into the brain repo. Use when he says "learn this" or "remember this", or runs /gh44-learn review, /gh44-learn retro or /gh44-learn <lesson>.'
 ---
 
 # Learn
 
 The brain repo is the folder `~/.claude/CLAUDE.md` links to (`dirname "$(readlink ~/.claude/CLAUDE.md)"`). Write files only there, except for route 1 below.
 
-Corrections collect in `inbox.md` during work; `/gh44-learn` turns them into rules in one review. Only "learn this" writes a rule on the spot.
+Corrections collect in `inbox.md` during work; `/gh44-learn review` turns them into rules. Only "learn this" or `/gh44-learn <lesson>` writes a rule on the spot.
 
 ## Commands
 
-### `/gh44-learn`: review
+### `/gh44-learn review`: go through the inbox and the rules
 
 One run over three sources, one table, his picks.
 
@@ -33,11 +33,11 @@ add · new rule · lint · becomes a lint rule, rule text deleted · merge · re
 
 Below the table, give the exact new text of each add, merge and move row, keyed by `#`. Then ask him to answer with `all`, the numbers to apply, or an edit per number. Apply his picks; the next round carries the rest. When the rounds are done, delete every item shown from `inbox.md`, applied or not, except one whose link could not be read: keep it and say so.
 
-### "learn this": write now
+### `/gh44-learn <lesson>` or "learn this": write now
 
-When he says "learn this" or "remember this" (or runs `/gh44-learn <lesson>`), and you are very sure of the wording and place, write it, commit, push and report it in one line, without asking. When unsure, ask one question with the exact text and where it goes (Approve, Reject; he edits through Other).
+When he runs `/gh44-learn <lesson>`, or says "learn this" or "remember this", and you are very sure of the wording and place, write it, commit, push and report it in one line, without asking. When unsure, ask one question with the exact text and where it goes (Approve, Reject; he edits through Other).
 
-### `/gh44-learn session [session]`: look back
+### `/gh44-learn retro [session]`: look back
 
 Look back over this session, or the one he names (search the session logs on this machine), for friction he never corrected. Find candidates in these categories:
 
