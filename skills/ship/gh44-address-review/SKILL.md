@@ -1,6 +1,6 @@
 ---
 name: gh44-address-review
-description: Work through review comments and failing CI on my open PR: triage, apply what I pick, verify, then ship and leave the replies pending.
+description: "Work through review comments and failing CI on my open PR: triage, apply what I pick, verify, then ship and leave the replies pending."
 argument-hint: "[PR link or number; default: the current branch's PR]"
 disable-model-invocation: true
 ---
