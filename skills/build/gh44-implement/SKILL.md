@@ -33,7 +33,7 @@ A Sentry link without a plan is a bug: load `gh44-debug` first; its fix becomes 
 - A change he agrees to: summarize it, and once he approves, send it to the implementer with SendMessage. If it already finished, SendMessage resumes it with the change.
 - When it reports **blocked**, ask him, then send his answer the same way.
 
-**With `--here`:** build in this session yourself, following the Build section of `~/.claude/agents/gh44-implementer.md`, and tell him each slice in one line as it lands. When the plan turns out wrong, stop and ask him.
+**With `--here`:** call the Skill tool with "tdd", then build in this session yourself, following the Build section of `~/.claude/agents/gh44-implementer.md`, and tell him each slice in one line as it lands. When the plan turns out wrong, stop and ask him.
 
 Done when the implementer reports done, or every slice is green here.
 
