@@ -22,9 +22,11 @@ mkdir -p "$HOME/.claude/skills"
 echo '{"model":"opus","hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"plugin.sh"}]}]}}' > "$HOME/.claude/settings.json"
 "$BRAIN/install.sh" > /dev/null
 ln -s /elsewhere/skill "$HOME/.claude/skills/foreign"
+mkdir -p "$HOME/.claude/rules/other-tool" && echo kept > "$HOME/.claude/rules/other-tool/rule.md"
 "$BRAIN/uninstall.sh" > /dev/null
 [ ! -e "$HOME/.claude/CLAUDE.md" ] || fail "CLAUDE.md link left"
-[ ! -e "$HOME/.claude/rules" ] || fail "rules link left"
+[ ! -e "$HOME/.claude/rules/gh44" ] || fail "rules link left"
+[ "$(cat "$HOME/.claude/rules/other-tool/rule.md")" = kept ] || fail "removed a file that is not ours"
 [ ! -L "$HOME/.claude/skills/gh44-learn" ] || fail "skill link left"
 [ ! -L "$HOME/.claude/agents/gh44-reviewer.md" ] || fail "agent link left"
 [ -L "$HOME/.claude/skills/foreign" ] || fail "removed a link that is not ours"

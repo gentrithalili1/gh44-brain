@@ -70,12 +70,14 @@ fi
 
 step 1 Links
 unlinked=0
-for link in "$CLAUDE_DIR/CLAUDE.md" "$CLAUDE_DIR/rules" "$CLAUDE_DIR"/skills/* "$CLAUDE_DIR"/agents/*; do
+for link in "$CLAUDE_DIR/CLAUDE.md" "$CLAUDE_DIR/rules" "$CLAUDE_DIR"/rules/* "$CLAUDE_DIR"/skills/* "$CLAUDE_DIR"/agents/*; do
   [ -L "$link" ] || continue
   case "$(readlink "$link")" in
-    "$BRAIN/CLAUDE.md" | "$BRAIN/rules" | "$BRAIN"/skills/* | "$BRAIN"/agents/*) rm "$link" && unlinked=$((unlinked + 1)) ;;
+    "$BRAIN/CLAUDE.md" | "$BRAIN/rules" | "$BRAIN"/rules/* | "$BRAIN"/skills/* | "$BRAIN"/agents/*) rm "$link" && unlinked=$((unlinked + 1)) ;;
   esac
 done
+# Keeps ~/.claude/rules when other tools still keep files in it.
+rmdir "$CLAUDE_DIR/rules" 2> /dev/null || true
 # On Windows without symlinks, install.sh hard-links files and lists them here.
 HARDLINKS="$CLAUDE_DIR/.gh44-brain-hardlinks"
 if [ -f "$HARDLINKS" ]; then
