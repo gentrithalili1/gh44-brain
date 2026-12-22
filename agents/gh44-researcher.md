@@ -23,7 +23,7 @@ Return only this:
 **Details**
 - <finding> (<version>, <date>) <link>
 
-**Affects his rules:** <the line in ~/.claude/rules/code.md or structure.md this changes, and how, or "nothing">
+**Affects his rules:** <the line in ~/.claude/rules/gh44/code.md or structure.md this changes, and how, or "nothing">
 
 **Unverified:** <what you could not confirm, or "nothing">
 ```

@@ -230,7 +230,7 @@ gh44/uninstall.sh                # remove links, hooks and upstream skills, keep
 gh44/uninstall.sh --remove-repo  # also delete the repo
 ```
 
-`install.sh` installs `jq` and the lint packages, links `CLAUDE.md`, `rules/`, skills (flat, out of their group folders) and agents into `~/.claude`, installs the skills in `upstream-skills.txt`, and registers the 6 hooks. It stops before changing anything when a real file is in the way, and backs up `settings.json`.
+`install.sh` installs `jq` and the lint packages, links `CLAUDE.md`, `rules/` (as `~/.claude/rules/gh44`, so other tools' rules stay out of the brain), skills (flat, out of their group folders) and agents into `~/.claude`, installs the skills in `upstream-skills.txt`, and registers the 6 hooks. It stops before changing anything when a real file is in the way, and backs up `settings.json`.
 
 `uninstall.sh` removes only what gh44-brain added. `--remove-repo` refuses when something would be lost: uncommitted changes, unpushed commits or inbox items.
 

@@ -18,11 +18,19 @@ echo '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"plugin.sh
 [ -d "$HOME/.claude/rules" ] && [ ! -L "$HOME/.claude/rules" ] || fail "rules must be a real folder"
 [ "$(readlink "$HOME/.claude/rules/gh44")" = "$BRAIN/rules" ] || fail "brain rules not linked as rules/gh44"
 [ -f "$HOME/.claude/rules/gh44/communication.md" ] || fail "brain rule file not visible"
-# Files other tools put in the rules folder stay there, and never reach the brain
-mkdir -p "$HOME/.claude/rules/join-backend" && echo fetched > "$HOME/.claude/rules/join-backend/backend-x.md"
+# Files other tools put next to the brain's links stay there, and never reach the brain
+mkdir -p "$HOME/.claude/rules/other-tool" "$HOME/.claude/skills/other-skill"
+echo kept > "$HOME/.claude/rules/other-tool/rule.md"
+echo kept > "$HOME/.claude/rules/loose-rule.md"
+echo kept > "$HOME/.claude/skills/other-skill/SKILL.md"
+echo kept > "$HOME/.claude/agents/other-agent.md"
 "$BRAIN/install.sh" > /dev/null
-[ "$(cat "$HOME/.claude/rules/join-backend/backend-x.md")" = fetched ] || fail "reinstall touched other tools' rules"
-[ ! -e "$BRAIN/rules/join-backend" ] || fail "other tools' rules leaked into the brain"
+for file in rules/other-tool/rule.md rules/loose-rule.md skills/other-skill/SKILL.md agents/other-agent.md; do
+  [ "$(cat "$HOME/.claude/$file")" = kept ] || fail "reinstall touched $file of another tool"
+done
+for leaked in rules/other-tool rules/loose-rule.md skills/other-skill agents/other-agent.md; do
+  [ ! -e "$BRAIN/$leaked" ] || fail "$leaked of another tool leaked into the brain"
+done
 
 # Old layouts are replaced (own HOME, so the checks below keep this one)
 (
