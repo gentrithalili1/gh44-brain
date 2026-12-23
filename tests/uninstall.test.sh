@@ -12,7 +12,7 @@ copy_brain() {
   local dir
   dir="$(mktemp -d)/brain"
   mkdir -p "$dir"
-  cp -R "$BRAIN"/CLAUDE.md "$BRAIN"/rules "$BRAIN"/install.sh "$BRAIN"/uninstall.sh "$BRAIN"/hooks "$BRAIN"/skills "$BRAIN"/agents "$dir"/
+  cp -R "$BRAIN"/CLAUDE.md "$BRAIN"/rules "$BRAIN"/install.sh "$BRAIN"/uninstall.sh "$BRAIN"/hooks "$BRAIN"/lib "$BRAIN"/skills "$BRAIN"/agents "$dir"/
   echo "$dir"
 }
 

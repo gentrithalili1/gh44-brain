@@ -53,8 +53,8 @@ jq -e --arg c "$BRAIN/hooks/budget-check.sh" --arg u "$BRAIN/hooks/update-upstre
 ls "$HOME/.claude/" | grep -q 'settings.json.bak.' || fail "no backup"
 jq -e --arg c "$BRAIN/hooks/capture-corrections.sh" \
   '[.hooks.UserPromptSubmit[].hooks[].command][0] == $c' "$HOME/.claude/settings.json" > /dev/null || fail "capture hook missing"
-jq -e --arg c "$BRAIN/hooks/check-code.sh" --arg h "$BRAIN/hooks/herdr-sync.sh" \
-  '.hooks.PostToolUse == [{matcher: "Edit|Write|MultiEdit", hooks: [{type: "command", command: $c}]}, {matcher: "Edit|Write|MultiEdit|Bash", hooks: [{type: "command", command: $h}]}]' "$HOME/.claude/settings.json" > /dev/null \
+jq -e --arg c "$BRAIN/hooks/check-code.sh" \
+  '.hooks.PostToolUse == [{matcher: "Edit|Write|MultiEdit", hooks: [{type: "command", command: $c}]}]' "$HOME/.claude/settings.json" > /dev/null \
   || fail "post-tool hooks wrong: $(jq -c '.hooks.PostToolUse' "$HOME/.claude/settings.json")"
 jq -e --arg m "$BRAIN/hooks/mark-turn.sh" --arg s "$BRAIN/hooks/check-changed.sh" \
   '[.hooks.UserPromptSubmit[].hooks[].command][1] == $m and [.hooks.Stop[].hooks[].command][1] == $s' "$HOME/.claude/settings.json" > /dev/null \
@@ -71,7 +71,7 @@ grep -lF impeccable "$HOME"/.claude/settings.json.bak.* > /dev/null && fail "set
 # Second run changes nothing
 "$BRAIN/install.sh" | grep -q "Up to date" || fail "second run was not a no-op"
 [ "$(wc -l < "$HOME/npx.log")" -eq "$(grep -cv '^#' "$BRAIN/upstream-skills.txt")" ] || fail "installed upstream skills again: $(cat "$HOME/npx.log")"
-jq -e '[.hooks.SessionStart, .hooks.UserPromptSubmit, .hooks.PreToolUse, .hooks.PostToolUse, .hooks.Stop | length] == [3, 2, 0, 2, 2]' "$HOME/.claude/settings.json" > /dev/null || fail "hook duplicated"
+jq -e '[.hooks.SessionStart, .hooks.UserPromptSubmit, .hooks.PreToolUse, .hooks.PostToolUse, .hooks.Stop | length] == [3, 2, 0, 1, 2]' "$HOME/.claude/settings.json" > /dev/null || fail "hook duplicated"
 
 # Skills impeccable replaced are removed, a copy from another repository stays
 (
@@ -90,7 +90,7 @@ jq -e '[.hooks.SessionStart, .hooks.UserPromptSubmit, .hooks.PreToolUse, .hooks.
 )
 
 # A retired hook is dropped from settings
-jq --arg c "$BRAIN/hooks/load-structure.sh" '.hooks.PreToolUse = [{matcher: "Edit", hooks: [{type: "command", command: $c}]}]' "$HOME/.claude/settings.json" > "$HOME/s.json" && mv "$HOME/s.json" "$HOME/.claude/settings.json"
+jq --arg c "$BRAIN/hooks/herdr-sync.sh" '.hooks.PreToolUse = [{matcher: "Edit", hooks: [{type: "command", command: $c}]}]' "$HOME/.claude/settings.json" > "$HOME/s.json" && mv "$HOME/s.json" "$HOME/.claude/settings.json"
 "$BRAIN/install.sh" > /dev/null
 jq -e '.hooks.PreToolUse == null' "$HOME/.claude/settings.json" > /dev/null || fail "retired hook left in settings"
 
@@ -105,11 +105,15 @@ mkdir -p "$HOME/.claude/skills/gh44-learn"
 if "$BRAIN/install.sh" > /dev/null 2>&1; then fail "should refuse real skill dir"; fi
 [ -d "$HOME/.claude/skills/gh44-learn" ] && [ ! -L "$HOME/.claude/skills/gh44-learn" ] || fail "real skill dir changed"
 
+# The user's own CLAUDE.md stays, and the rest is installed
 export HOME="$(mktemp -d)"
 mkdir -p "$HOME/.claude"
 echo mine > "$HOME/.claude/CLAUDE.md"
-if "$BRAIN/install.sh" > /dev/null 2>&1; then fail "should refuse real CLAUDE.md"; fi
-[ "$(cat "$HOME/.claude/CLAUDE.md")" = mine ] || fail "real CLAUDE.md changed"
+message="$("$BRAIN/install.sh")" || fail "install beside the user's CLAUDE.md failed"
+echo "$message" | grep -q "kept your own CLAUDE.md" || fail "should say it kept CLAUDE.md"
+[ "$(cat "$HOME/.claude/CLAUDE.md")" = mine ] && [ ! -L "$HOME/.claude/CLAUDE.md" ] || fail "real CLAUDE.md changed"
+[ "$(readlink "$HOME/.claude/rules/gh44")" = "$BRAIN/rules" ] || fail "rules not linked beside the user's CLAUDE.md"
+"$BRAIN/install.sh" --check > /dev/null || fail "check should pass with the user's own CLAUDE.md"
 
 # A conflict stops the run before anything is linked
 export HOME="$(mktemp -d)"
@@ -119,11 +123,10 @@ mkdir -p "$HOME/.claude/skills/gh44-learn"
 
 # A link to another location is reported with its target
 export HOME="$(mktemp -d)"
-mkdir -p "$HOME/.claude"
-mkdir -p "$HOME/other" && touch "$HOME/other/CLAUDE.md"
-ln -s "$HOME/other/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+mkdir -p "$HOME/.claude/skills" "$HOME/other"
+ln -s "$HOME/other" "$HOME/.claude/skills/gh44-learn"
 message="$("$BRAIN/install.sh" 2>&1 || true)"
-echo "$message" | grep -q "$HOME/other/CLAUDE.md" || fail "conflict message lacks link target"
+echo "$message" | grep -q "links to $HOME/other," || fail "conflict message lacks link target"
 
 # Links left by an old brain location that no longer exists are replaced
 export HOME="$(mktemp -d)"
@@ -137,7 +140,7 @@ ln -s /gone/brain/skills/gh44-learn "$HOME/.claude/skills/gh44-learn"
 # Brain path with a space, then moved: hook runs, and the old hook is replaced
 export HOME="$(mktemp -d)"
 spaced="$(mktemp -d)/my brain"
-mkdir -p "$spaced" && cp -R "$BRAIN"/CLAUDE.md "$BRAIN"/rules "$BRAIN"/install.sh "$BRAIN"/hooks "$BRAIN"/skills "$spaced"/
+mkdir -p "$spaced" && cp -R "$BRAIN"/CLAUDE.md "$BRAIN"/rules "$BRAIN"/install.sh "$BRAIN"/hooks "$BRAIN"/lib "$BRAIN"/skills "$spaced"/
 "$spaced/install.sh" > /dev/null
 command="$(jq -r '.hooks.SessionStart[0].hooks[0].command' "$HOME/.claude/settings.json")"
 seq 161 > "$HOME/big.md"
@@ -152,7 +155,7 @@ jq -e --arg c "$moved/hooks/budget-check.sh" --arg u "$moved/hooks/update-upstre
 # Removed skills leave no dangling links
 export HOME="$(mktemp -d)"
 copy="$(mktemp -d)/brain"
-mkdir -p "$copy" && cp -R "$BRAIN"/CLAUDE.md "$BRAIN"/rules "$BRAIN"/install.sh "$BRAIN"/hooks "$BRAIN"/skills "$BRAIN"/agents "$copy"/
+mkdir -p "$copy" && cp -R "$BRAIN"/CLAUDE.md "$BRAIN"/rules "$BRAIN"/install.sh "$BRAIN"/hooks "$BRAIN"/lib "$BRAIN"/skills "$BRAIN"/agents "$copy"/
 "$copy/install.sh" > /dev/null
 rm -rf "$copy/skills/build/gh44-debug" "$copy/agents/gh44-verifier.md"
 "$copy/install.sh" > /dev/null
@@ -179,7 +182,7 @@ PATH="$fakebin:/bin" "$BRAIN/install.sh" > /dev/null 2>&1 || fail "install with 
 export HOME="$(mktemp -d)"
 lintbrain="$(mktemp -d)/brain"
 mkdir -p "$lintbrain/lint"
-cp -R "$BRAIN"/CLAUDE.md "$BRAIN"/rules "$BRAIN"/install.sh "$BRAIN"/hooks "$BRAIN"/skills "$lintbrain"/
+cp -R "$BRAIN"/CLAUDE.md "$BRAIN"/rules "$BRAIN"/install.sh "$BRAIN"/hooks "$BRAIN"/lib "$BRAIN"/skills "$lintbrain"/
 cp "$BRAIN/lint/package.json" "$BRAIN/lint/pnpm-lock.yaml" "$lintbrain/lint/"
 pnpmbin="$(mktemp -d)"
 ln -s "$(command -v jq)" "$pnpmbin/jq"

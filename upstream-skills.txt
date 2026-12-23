@@ -1,7 +1,8 @@
 # Skills installed as they are from other repositories; gh44 skills and Claude call them by name.
-# One "<repository> <skill> [manual | cli]" per line. install.sh installs them, uninstall.sh removes them.
+# One "<repository> <skill> [manual | cli] [optional <description>]" per line. install.sh installs them, uninstall.sh removes them.
 # hooks/update-upstream.sh updates them weekly, except the cli ones.
 # manual: runs only when typed as /<skill>, never picked by Claude on its own.
+# optional: install.sh asks before installing it. Needs manual or cli before it. The others are called by gh44 skills.
 # cli: installed by its own `npx <skill> install`, which also adds its subagents and hooks.
 mattpocock/skills grilling
 mattpocock/skills handoff
@@ -11,7 +12,7 @@ mattpocock/skills pr
 mattpocock/skills writing-for-agents
 mattpocock/skills prototype
 mattpocock/skills diagnosing-bugs manual
-mattpocock/skills improve-codebase-architecture manual
-mattpocock/skills wait-what manual
-mattpocock/skills to-questionnaire manual
-pbakaus/impeccable impeccable cli
+mattpocock/skills improve-codebase-architecture manual optional Matt Pocock: Find refactors worth doing
+mattpocock/skills wait-what manual optional Matt Pocock: Re-explain the last message
+mattpocock/skills to-questionnaire manual optional Matt Pocock: Questions to send someone
+pbakaus/impeccable impeccable cli optional Design, critique and polish frontend UI

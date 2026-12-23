@@ -5,7 +5,9 @@ description: 'Save how the user works into the brain repo. Use when the user say
 
 # Learn
 
-The brain repo is the folder `~/.claude/CLAUDE.md` links to (`dirname "$(readlink ~/.claude/CLAUDE.md)"`). Write files only there, except for route 1 below.
+The brain repo is the parent of the folder `~/.claude/rules/gh44` links to (`dirname "$(readlink ~/.claude/rules/gh44)"`). Write files only there, except for route 1 below.
+
+**Push** below means `git push`, unless `~/.claude/.gh44-brain.json` has `"learning": "local"`: then commit only.
 
 Corrections collect in `inbox.md` during work; `/gh44-learn review` turns them into rules. Only "learn this" or `/gh44-learn <lesson>` writes a rule on the spot.
 

@@ -11,15 +11,17 @@ UPSTREAM="$BRAIN/upstream-skills.txt"
 DUE="$CLAUDE_DIR/.gh44-upstream.due"
 REPORT="$CLAUDE_DIR/.gh44-upstream.report"
 DIFF="$CLAUDE_DIR/.gh44-upstream.diff"
+CHOICES="$CLAUDE_DIR/.gh44-brain.json"
 DAY=86400
 WEEK=$((7 * DAY))
 
-# Prints "<repository> <skill> <mode>" per line, without the cli skills, which have their own updater. Strips CR, so a CRLF checkout still reads clean names.
+# Prints "<repository> <skill> <mode>" per line, without the cli skills, which have their own updater, and the ones the user turned off. Strips CR, so a CRLF checkout still reads clean names.
 list_upstream() {
   [ -f "$UPSTREAM" ] || return 0
-  tr -d '\r' < "$UPSTREAM" | while read -r repo skill mode; do
+  tr -d '\r' < "$UPSTREAM" | while read -r repo skill mode _; do
     case "$repo" in "" | "#"*) continue ;; esac
     [ "$mode" != cli ] || continue
+    [ -f "$CHOICES" ] && jq -e --arg skill "$skill" '.options[$skill] == false' "$CHOICES" > /dev/null 2>&1 && continue
     echo "$repo $skill $mode"
   done
 }
