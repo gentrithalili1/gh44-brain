@@ -4,29 +4,11 @@
 set -euo pipefail
 
 BRAIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CLAUDE_DIR="$HOME/.claude"
-SETTINGS="$CLAUDE_DIR/settings.json"
-UPSTREAM="$BRAIN/upstream-skills.txt"
-SKILL_LOCK="$HOME/.agents/.skill-lock.json"
-CLI_SKILLS="$CLAUDE_DIR/.gh44-brain-cli-skills"
+source "$BRAIN/lib/setup.sh"
 REMOVE_REPO_FLAG="--remove-repo"
 INBOX_MARKER="<!-- items below -->"
 STEPS=4
 changes=0
-
-windows=false
-case "$(uname -s)" in
-  MINGW* | MSYS* | CYGWIN*)
-    windows=true
-    # Git Bash rewrites path-like arguments (/hooks/x.sh) for native programs, so jq gets them as written;
-    # only the trailing file argument is turned into a C:/ path jq.exe can open.
-    jq() {
-      local args=("$@")
-      [ "$#" -gt 0 ] && [ -f "${args[$# - 1]}" ] && args[$# - 1]="$(cygpath -m "${args[$# - 1]}")"
-      MSYS2_ARG_CONV_EXCL='*' command jq "${args[@]}"
-    }
-    ;;
-esac
 
 case "${1:-}" in
   "") remove_repo=false ;;
@@ -111,7 +93,7 @@ if [ -f "$SETTINGS" ]; then
   removed="$(jq --argjson ours "$commands_json" \
     '[.. | objects | select(.command? as $c | $c != null and ($ours | index($c)))] | length' "$SETTINGS")"
   if [ "$removed" -gt 0 ]; then
-    cp "$SETTINGS" "$SETTINGS.bak.$(date +%Y%m%d%H%M%S)"
+    backup_settings
     updated="$(jq --argjson ours "$commands_json" '
       .hooks |= with_entries(
         .value |= (map(.hooks |= map(select((.command // "") as $c | $ours | index($c) | not)))
@@ -125,43 +107,22 @@ changes=$((changes + removed))
 ok "$removed removed"
 
 step 3 Upstream
-# Only skills the lock file records as installed from that repository, so a copy from elsewhere stays.
 dropped=0
-if [ -f "$UPSTREAM" ] && [ -f "$SKILL_LOCK" ]; then
+if [ -f "$UPSTREAM" ]; then
   while read -r repo skill _; do
     case "$repo" in "" | "#"*) continue ;; esac
-    jq -e --arg skill "$skill" --arg repo "$repo" '.skills[$skill].source == $repo' "$SKILL_LOCK" > /dev/null || continue
-    rm -rf "${CLAUDE_DIR:?}/skills/$skill"
-    updated="$(jq --arg skill "$skill" 'del(.skills[$skill])' "$SKILL_LOCK")"
-    printf '%s\n' "$updated" > "$SKILL_LOCK"
+    remove_upstream "$repo" "$skill" || continue
     dropped=$((dropped + 1))
   done < <(tr -d '\r' < "$UPSTREAM")
 fi
-# Skills installed by their own CLI, listed by install.sh: also drop their subagents and hooks.
+# Skills installed by their own CLI, listed by install.sh.
 if [ -f "$CLI_SKILLS" ]; then
   while IFS= read -r skill; do
-    [ -n "$skill" ] || continue
-    rm -rf "${CLAUDE_DIR:?}/skills/$skill"
-    rm -f "$CLAUDE_DIR/agents/$skill"-*.md
-    if [ -f "$SETTINGS" ]; then
-      updated="$(jq --arg script "skills/$skill/scripts/" '
-        if .hooks then
-          .hooks |= with_entries(
-            .value |= (map(.hooks |= map(select((.command // "") | gsub("\\\\"; "/") | contains($script) | not)))
-              | map(select(.hooks | length > 0))))
-          | .hooks |= with_entries(select(.value | length > 0))
-          | if .hooks == {} then del(.hooks) else . end
-        else . end
-        | if (.description? // "") | startswith("Impeccable design detector") then del(.description) else . end' "$SETTINGS")"
-      if [ "$updated" != "$(jq . "$SETTINGS")" ]; then
-        [ "$removed" -gt 0 ] || cp "$SETTINGS" "$SETTINGS.bak.$(date +%Y%m%d%H%M%S)"
-        printf '%s\n' "$updated" > "$SETTINGS"
-      fi
-    fi
+    remove_cli_skill "$skill" || continue
     dropped=$((dropped + 1))
-  done < "$CLI_SKILLS"
-  rm "$CLI_SKILLS"
+  done <<< "$(cat "$CLI_SKILLS")"
 fi
+rm -f "$CHOICES"
 rm -f "$CLAUDE_DIR"/.gh44-upstream.*
 changes=$((changes + dropped))
 ok "$dropped removed"

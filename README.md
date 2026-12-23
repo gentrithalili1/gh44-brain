@@ -12,7 +12,7 @@ git clone git@github.com:gentrithalili1/gh44-brain.git && gh44-brain/install.sh
 
 > The repository's own `CLAUDE.md` / `AGENTS.md` always wins on code conventions. gh44-brain fills the gaps.
 
-**Use it yourself:** fork it, then clone your fork and run `install.sh`. On a fork, it asks who you are and writes that into `CLAUDE.md`. The skills, agents and hooks work for anyone; the rules in `rules/` are Gentrit's, a starting point to keep, edit or delete. `/gh44-learn` commits and pushes to your fork, so the brain adapts to you over time. Clear `log.md` to start your own history.
+**Use it yourself:** clone it and run `install.sh`. It asks which optional parts you want, who you are, and where learned rules go: your own fork, which it creates, or only this machine. A `CLAUDE.md` you already have stays as it is. The skills, agents and hooks work for anyone; the rules in `rules/` are Gentrit's, a starting point to keep, edit or delete. `/gh44-learn` commits there, so the brain adapts to you over time. Clear `log.md` to start your own history.
 
 <br>
 <br>
@@ -198,7 +198,6 @@ Each runs in its own context and returns only a result. The long ones run in the
 | Session start   | `update-upstream.sh`                     | Once a week, updates the upstream skills in the background; the next session reports what changed, with a diff             |
 | Every prompt    | `capture-corrections.sh`, `mark-turn.sh` | Saves short corrections to the inbox for `/gh44-learn review`; marks the turn start                                                               |
 | After a TS edit | `check-code.sh`                          | Fixes what ESLint can, quietly                                                                                           |
-| Herdr change    | `herdr-sync.sh`                          | Once per turn, when a Herdr setup file changed: record it in `gh44-omnia`                                               |
 | End of turn     | `check-changed.sh`                       | Reports what is left in the TS files changed this turn                                                                   |
 | Implementer done| `report-changed.sh`                      | `gh44-implementer` runs it before reporting: what is left in the changed lines of uncommitted TS files                   |
 | New worktree    | `prepare-worktree.sh`                    | Branch from `main`, copies `.env*` files, installs deps. Used by `--worktree`, `/gh44-resolve-conflicts` and your editor |
@@ -239,15 +238,27 @@ Every change is recorded in [`log.md`](log.md).
 
 ## Install and uninstall
 
-**Needs:** Homebrew, Node and pnpm. Then open a new Claude Code session.
+**Needs:** git, and Homebrew (winget on Windows). The installer offers to install Node, pnpm and `gh` when they are missing, and to log in to GitHub. Then open a new Claude Code session.
 
 ```bash
-gh44/install.sh                  # safe to run again
+gh44/install.sh                  # guided, safe to run again
+gh44/install.sh --reconfigure    # ask everything again, to turn parts on or off
+gh44/install.sh --yes            # ask nothing: saved answers, else the defaults
+gh44/install.sh --check          # check that everything works, change nothing
 gh44/uninstall.sh                # remove links, hooks and upstream skills, keep the repo
 gh44/uninstall.sh --remove-repo  # also delete the repo
 ```
 
-`install.sh` installs `jq` and the lint packages, links `CLAUDE.md`, `rules/` (as `~/.claude/rules/gh44`, so other tools' rules stay out of the brain), skills (flat, out of their group folders) and agents into `~/.claude`, installs the skills in `upstream-skills.txt`, and registers the 7 hooks. It stops before changing anything when a real file is in the way, and backs up `settings.json`.
+`install.sh` installs `jq` and the lint packages, links `CLAUDE.md`, `rules/` (as `~/.claude/rules/gh44`, so other tools' rules stay out of the brain), skills (flat, out of their group folders) and agents into `~/.claude`, installs the skills in `upstream-skills.txt`, registers the hooks, and ends with the same checks as `--check`. It keeps your own `CLAUDE.md`, stops before linking anything when another real file is in the way, and backs up `settings.json`.
+
+| Optional part | Without it |
+| --- | --- |
+| `improve-codebase-architecture` | `/gh44-improve-codebase-architecture` is not linked either |
+| `wait-what`, `to-questionnaire` | Nothing else changes, they stand alone |
+| `impeccable` | No design commands, subagents or UI check hook |
+| `lint` | No ESLint fixes or reports on edits; the rules in `rules/` still apply |
+
+Answers are saved in `~/.claude/.gh44-brain.json`. A later run asks only when something new was added, and the weekly update leaves parts that are off alone. To make another upstream skill optional, add `optional <description>` to its line in `upstream-skills.txt`.
 
 `uninstall.sh` removes only what gh44-brain added: an Impeccable you installed yourself stays, and so does its engine folder `~/.impeccable`. `--remove-repo` refuses when something would be lost: uncommitted changes, unpushed commits or inbox items.
 
@@ -262,6 +273,7 @@ gh44/
 ├── rules/  agents/  hooks/  lint/  tests/
 ├── upstream-skills.txt  # Matt's skills and Impeccable, installed from their repos
 ├── install.sh  uninstall.sh
+├── lib/                 # shared by both, plus the install check
 ├── log.md               # every rule learned
 └── inbox.md             # captured corrections (gitignored)
 ```

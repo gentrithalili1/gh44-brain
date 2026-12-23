@@ -15,7 +15,7 @@ Read-only on Linear and Sentry. Leave every change uncommitted: `/gh44-create-pr
 
 ## 1. Worktree (only with `--worktree`)
 
-Name: the name passed, else the ticket ID (`ABC-123` from a Linear link, `sentry-<shortId>` from a Sentry link); with neither, ask for one. Run `git fetch origin`. `<base>` is the remote default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`). `<prepare>` is `"$(dirname "$(readlink ~/.claude/CLAUDE.md)")/hooks/prepare-worktree.sh"`. Take the first case that matches:
+Name: the name passed, else the ticket ID (`ABC-123` from a Linear link, `sentry-<shortId>` from a Sentry link); with neither, ask for one. Run `git fetch origin`. `<base>` is the remote default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`). `<prepare>` is `"$(dirname "$(readlink ~/.claude/rules/gh44)")/hooks/prepare-worktree.sh"`. Take the first case that matches:
 
 - **Already in a linked worktree** (`git rev-parse --git-dir` differs from `--git-common-dir`): if HEAD is detached, `git switch --no-track -c <name> <base>`. If dependencies are missing, run `<prepare> <this worktree> <main checkout>`. Stay here.
 - **`git worktree list` has the branch `<name>`:** `EnterWorktree` with its path.
