@@ -7,6 +7,17 @@ CLAUDE_DIR="$HOME/.claude"
 SETTINGS="$CLAUDE_DIR/settings.json"
 UPSTREAM="$BRAIN/upstream-skills.txt"
 SKILLS_CLI="skills@1.7.2"
+IMPECCABLE_CLI="impeccable@4.13.20"
+# Lists the cli skills this script installed, so uninstall.sh leaves copies the user installed alone.
+CLI_SKILLS="$CLAUDE_DIR/.gh44-brain-cli-skills"
+SKILL_LOCK="$HOME/.agents/.skill-lock.json"
+RETIRED_UPSTREAM=(
+  "emilkowalski/skills animate"
+  "emilkowalski/skills review-animations"
+  "emilkowalski/skills break-ui"
+  "emilkowalski/skills apple-design"
+  "anthropics/skills frontend-design"
+)
 STEPS=5
 changes=0
 
@@ -263,16 +274,35 @@ if [ "${#hardlinked[@]}" -gt 0 ]; then
   echo "install: Windows blocked symlinks, so files are hard links. Run this again after git pull, or turn on Developer Mode (Settings > System > For developers) and run it again." >&2
 fi
 
+# Backs up settings.json once per run, before the first change to it.
+settings_saved=false
+backup_settings() {
+  [ "$settings_saved" = false ] && [ -f "$SETTINGS" ] || return 0
+  cp "$SETTINGS" "$SETTINGS.bak.$(date +%Y%m%d%H%M%S)"
+  settings_saved=true
+}
+# install_upstream REPO SKILL MODE
+install_upstream() {
+  if [ "$3" != cli ]; then
+    npx -y "$SKILLS_CLI" add "$1" -g -a claude-code --copy -y -s "$2" > /dev/null 2>&1
+    return
+  fi
+  [ "$2" = impeccable ] || return 1
+  # Its installer adds hooks to settings.json.
+  backup_settings
+  npx -y "$IMPECCABLE_CLI" install -y --providers=claude --scope=global < /dev/null > /dev/null 2>&1 || return 1
+  [ -e "$CLAUDE_DIR/skills/$2" ] || return 1
+  grep -Fxq -- "$2" "$CLI_SKILLS" 2> /dev/null || printf '%s\n' "$2" >> "$CLI_SKILLS"
+}
+
 step 4 Upstream
 upstream_total=0
 missing_upstream=()
-manual_upstream=()
 if [ -f "$UPSTREAM" ]; then
   while read -r repo skill mode; do
     case "$repo" in "" | "#"*) continue ;; esac
     upstream_total=$((upstream_total + 1))
-    [ "$mode" = manual ] && manual_upstream+=("$skill")
-    [ -e "$CLAUDE_DIR/skills/$skill" ] || missing_upstream+=("$repo $skill")
+    [ -e "$CLAUDE_DIR/skills/$skill" ] || missing_upstream+=("$repo $skill $mode")
   # Strip CR, so a CRLF checkout of the list still reads clean names.
   done < <(tr -d '\r' < "$UPSTREAM")
 fi
@@ -284,8 +314,8 @@ elif ! command -v npx > /dev/null; then
 else
   installed=0 not_installed=0
   for entry in "${missing_upstream[@]}"; do
-    read -r repo skill <<< "$entry"
-    if npx -y "$SKILLS_CLI" add "$repo" -g -a claude-code --copy -y -s "$skill" > /dev/null 2>&1; then
+    read -r repo skill mode <<< "$entry"
+    if install_upstream "$repo" "$skill" "$mode"; then
       installed=$((installed + 1))
     else
       not_installed=$((not_installed + 1))
@@ -299,17 +329,19 @@ else
     ok "$upstream_total skills$(changed "$installed")"
   fi
 fi
-# Manual skills only run when typed; set again every run, since `npx skills update` restores the original.
-for skill in ${manual_upstream[@]+"${manual_upstream[@]}"}; do
-  file="$CLAUDE_DIR/skills/$skill/SKILL.md"
-  [ -f "$file" ] && [ "$(head -n 1 "$file")" = "---" ] || continue
-  grep -qx 'disable-model-invocation: true' "$file" && continue
-  awk 'NR == 1 { print; print "disable-model-invocation: true"; front = 1; next }
-    front && /^---$/ { front = 0 }
-    front && /^disable-model-invocation:/ { next }
-    { print }' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
-  changes=$((changes + 1))
-done
+# Retired upstream skills: impeccable replaces them. Only copies the lock file records from that repository are removed.
+if [ -e "$CLAUDE_DIR/skills/impeccable" ] && [ -f "$SKILL_LOCK" ]; then
+  for entry in "${RETIRED_UPSTREAM[@]}"; do
+    read -r repo skill <<< "$entry"
+    jq -e --arg skill "$skill" --arg repo "$repo" '.skills[$skill].source == $repo' "$SKILL_LOCK" > /dev/null || continue
+    rm -rf "${CLAUDE_DIR:?}/skills/$skill"
+    updated="$(jq --arg skill "$skill" 'del(.skills[$skill])' "$SKILL_LOCK")"
+    printf '%s\n' "$updated" > "$SKILL_LOCK"
+    changes=$((changes + 1))
+  done
+fi
+
+changes=$((changes + $("$BRAIN/hooks/update-upstream.sh" --apply-manual)))
 
 step 5 Hooks
 # inbox.md is gitignored, so a fresh clone needs one for capture-corrections to write to.
@@ -325,7 +357,7 @@ add_hook() {
   if jq -e --arg command "$command" '[.. | objects | select(.command? == $command)] | length > 0' "$SETTINGS" > /dev/null; then
     return
   fi
-  [ "$added" -gt 0 ] || cp "$SETTINGS" "$SETTINGS.bak.$(date +%Y%m%d%H%M%S)"
+  backup_settings
   # Drop this hook's entry from an earlier brain location before adding the current one.
   updated="$(jq --arg event "$event" --arg command "$command" --arg suffix "/hooks/$script" --arg matcher "$matcher" '
     .hooks[$event] = (
@@ -337,6 +369,7 @@ add_hook() {
   added=$((added + 1))
 }
 add_hook SessionStart budget-check.sh
+add_hook SessionStart update-upstream.sh
 add_hook UserPromptSubmit capture-corrections.sh
 add_hook UserPromptSubmit mark-turn.sh
 add_hook PostToolUse check-code.sh "Edit|Write|MultiEdit"
@@ -345,14 +378,14 @@ add_hook Stop check-changed.sh
 # Retired hooks: drop their entries so settings never point at a deleted script.
 for script in load-structure.sh worktree-keyword.sh; do
   if jq -e --arg suffix "/hooks/$script" '[.. | objects | select((.command? // "") | endswith($suffix))] | length > 0' "$SETTINGS" > /dev/null; then
-    [ "$added" -gt 0 ] || cp "$SETTINGS" "$SETTINGS.bak.$(date +%Y%m%d%H%M%S)"
+    backup_settings
     updated="$(jq --arg suffix "/hooks/$script" '.hooks |= with_entries(.value |= (map(.hooks |= map(select((.command // "") | endswith($suffix) | not))) | map(select(.hooks | length > 0)))) | .hooks |= with_entries(select(.value | length > 0))' "$SETTINGS")"
     printf '%s\n' "$updated" > "$SETTINGS"
     added=$((added + 1))
   fi
 done
 changes=$((changes + added))
-ok "6 hooks$(changed "$added")"
+ok "7 hooks$(changed "$added")"
 
 # A fork still introduces Gentrit in CLAUDE.md: ask who uses it, so Claude knows who it works with.
 owner_line="- I'm Gentrit, a senior frontend engineer working mostly in React and TypeScript"

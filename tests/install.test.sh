@@ -47,8 +47,8 @@ done
 )
 [ "$(readlink "$HOME/.claude/skills/gh44-debug")" = "$BRAIN/skills/build/gh44-debug" ] || fail "debug not linked"
 [ "$(readlink "$HOME/.claude/agents/gh44-reviewer.md")" = "$BRAIN/agents/gh44-reviewer.md" ] || fail "reviewer agent not linked"
-jq -e --arg c "$BRAIN/hooks/budget-check.sh" \
-  '[.hooks.SessionStart[].hooks[].command] == ["plugin.sh", $c]' "$HOME/.claude/settings.json" > /dev/null \
+jq -e --arg c "$BRAIN/hooks/budget-check.sh" --arg u "$BRAIN/hooks/update-upstream.sh" \
+  '[.hooks.SessionStart[].hooks[].command] == ["plugin.sh", $c, $u]' "$HOME/.claude/settings.json" > /dev/null \
   || fail "hooks wrong: $(cat "$HOME/.claude/settings.json")"
 ls "$HOME/.claude/" | grep -q 'settings.json.bak.' || fail "no backup"
 jq -e --arg c "$BRAIN/hooks/capture-corrections.sh" \
@@ -57,25 +57,37 @@ jq -e --arg c "$BRAIN/hooks/check-code.sh" --arg h "$BRAIN/hooks/herdr-sync.sh" 
   '.hooks.PostToolUse == [{matcher: "Edit|Write|MultiEdit", hooks: [{type: "command", command: $c}]}, {matcher: "Edit|Write|MultiEdit|Bash", hooks: [{type: "command", command: $h}]}]' "$HOME/.claude/settings.json" > /dev/null \
   || fail "post-tool hooks wrong: $(jq -c '.hooks.PostToolUse' "$HOME/.claude/settings.json")"
 jq -e --arg m "$BRAIN/hooks/mark-turn.sh" --arg s "$BRAIN/hooks/check-changed.sh" \
-  '[.hooks.UserPromptSubmit[].hooks[].command][1] == $m and [.hooks.Stop[].hooks[].command] == [$s]' "$HOME/.claude/settings.json" > /dev/null \
+  '[.hooks.UserPromptSubmit[].hooks[].command][1] == $m and [.hooks.Stop[].hooks[].command][1] == $s' "$HOME/.claude/settings.json" > /dev/null \
   || fail "turn hooks missing: $(jq -c '.hooks' "$HOME/.claude/settings.json")"
 
 grep -qx -- "-y skills@1.7.2 add mattpocock/skills -g -a claude-code --copy -y -s grilling" "$HOME/npx.log" || fail "grilling not installed: $(cat "$HOME/npx.log")"
 [ -f "$HOME/.claude/skills/grilling/SKILL.md" ] && [ ! -L "$HOME/.claude/skills/grilling" ] || fail "grilling not copied"
 [ -f "$HOME/.claude/skills/handoff/SKILL.md" ] || fail "handoff not copied"
-grep -qx 'disable-model-invocation: true' "$HOME/.claude/skills/animate/SKILL.md" || fail "manual skill can still auto-run: $(cat "$HOME/.claude/skills/animate/SKILL.md")"
+grep -qx -- "-y impeccable@4.13.20 install -y --providers=claude --scope=global" "$HOME/npx.log" || fail "impeccable not installed: $(cat "$HOME/npx.log")"
+grep -qx 'disable-model-invocation: true' "$HOME/.claude/skills/diagnosing-bugs/SKILL.md" || fail "manual skill can still auto-run"
 grep -q 'disable-model-invocation' "$HOME/.claude/skills/grilling/SKILL.md" && fail "auto skill made manual"
+grep -lF impeccable "$HOME"/.claude/settings.json.bak.* > /dev/null && fail "settings backed up after impeccable changed them"
 
 # Second run changes nothing
 "$BRAIN/install.sh" | grep -q "Up to date" || fail "second run was not a no-op"
 [ "$(wc -l < "$HOME/npx.log")" -eq "$(grep -cv '^#' "$BRAIN/upstream-skills.txt")" ] || fail "installed upstream skills again: $(cat "$HOME/npx.log")"
-jq -e '[.hooks.SessionStart, .hooks.UserPromptSubmit, .hooks.PreToolUse, .hooks.PostToolUse, .hooks.Stop | length] == [2, 2, 0, 2, 1]' "$HOME/.claude/settings.json" > /dev/null || fail "hook duplicated"
+jq -e '[.hooks.SessionStart, .hooks.UserPromptSubmit, .hooks.PreToolUse, .hooks.PostToolUse, .hooks.Stop | length] == [3, 2, 0, 2, 2]' "$HOME/.claude/settings.json" > /dev/null || fail "hook duplicated"
 
-# A manual skill that an update made auto again is made manual again
-printf -- '---\nname: animate\ndisable-model-invocation: false\n---\nbody\n' > "$HOME/.claude/skills/animate/SKILL.md"
-"$BRAIN/install.sh" > /dev/null
-[ "$(cat "$HOME/.claude/skills/animate/SKILL.md")" = "$(printf -- '---\ndisable-model-invocation: true\nname: animate\n---\nbody')" ] \
-  || fail "manual flag not restored: $(cat "$HOME/.claude/skills/animate/SKILL.md")"
+# Skills impeccable replaced are removed, a copy from another repository stays
+(
+  export HOME="$(mktemp -d)"
+  mkdir -p "$HOME/.agents" "$HOME/.claude/skills/animate" "$HOME/.claude/skills/break-ui"
+  echo '{"version":3,"skills":{"animate":{"source":"emilkowalski/skills"},"break-ui":{"source":"someone/else"}}}' > "$HOME/.agents/.skill-lock.json"
+  touch "$HOME/impeccable-fails"
+  "$BRAIN/install.sh" > /dev/null 2>&1
+  [ -d "$HOME/.claude/skills/animate" ] || fail "retired skill removed without its replacement"
+  [ ! -e "$HOME/.claude/.gh44-brain-cli-skills" ] || fail "failed impeccable install recorded"
+  rm "$HOME/impeccable-fails"
+  "$BRAIN/install.sh" > /dev/null
+  [ ! -e "$HOME/.claude/skills/animate" ] || fail "retired skill left"
+  jq -e '.skills | has("animate") | not' "$HOME/.agents/.skill-lock.json" > /dev/null || fail "retired skill left in the lock file"
+  [ -d "$HOME/.claude/skills/break-ui" ] || fail "removed a skill from another repository"
+)
 
 # A retired hook is dropped from settings
 jq --arg c "$BRAIN/hooks/load-structure.sh" '.hooks.PreToolUse = [{matcher: "Edit", hooks: [{type: "command", command: $c}]}]' "$HOME/.claude/settings.json" > "$HOME/s.json" && mv "$HOME/s.json" "$HOME/.claude/settings.json"
@@ -85,7 +97,7 @@ jq -e '.hooks.PreToolUse == null' "$HOME/.claude/settings.json" > /dev/null || f
 # No settings.json yet
 export HOME="$(mktemp -d)"
 "$BRAIN/install.sh" > /dev/null
-jq -e '.hooks.SessionStart | length == 1' "$HOME/.claude/settings.json" > /dev/null || fail "settings not created"
+jq -e '.hooks.SessionStart | length == 2' "$HOME/.claude/settings.json" > /dev/null || fail "settings not created"
 
 # Real files are never overwritten
 export HOME="$(mktemp -d)"
@@ -134,7 +146,7 @@ moved="$(mktemp -d)/moved"
 mv "$spaced" "$moved"
 rm "$HOME/.claude/CLAUDE.md" && rm -rf "$HOME/.claude/rules" "$HOME/.claude/skills/"*
 "$moved/install.sh" > /dev/null
-jq -e --arg c "$moved/hooks/budget-check.sh" '[.hooks.SessionStart[].hooks[].command] == [$c]' "$HOME/.claude/settings.json" > /dev/null \
+jq -e --arg c "$moved/hooks/budget-check.sh" --arg u "$moved/hooks/update-upstream.sh" '[.hooks.SessionStart[].hooks[].command] == [$c, $u]' "$HOME/.claude/settings.json" > /dev/null \
   || fail "moved brain left a stale hook: $(jq -c '.hooks' "$HOME/.claude/settings.json")"
 
 # Removed skills leave no dangling links

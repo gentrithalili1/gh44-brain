@@ -1,6 +1,21 @@
 #!/bin/sh
-# Stands in for `npx skills add <repo> ... -s <skill>` in tests: logs the call and installs a stub skill.
+# Stands in for `npx skills add <repo> ... -s <skill>` and `npx impeccable install` in tests: logs the call and
+# installs a stub skill. Impeccable also adds a subagent, a hook and a settings description, like the real one.
 echo "$@" >> "$HOME/npx.log"
+case "$2" in
+  impeccable@*)
+    [ ! -e "$HOME/impeccable-fails" ] || exit 1
+    mkdir -p "$HOME/.claude/skills/impeccable/scripts" "$HOME/.claude/agents"
+    printf -- '---\nname: impeccable\n---\n' > "$HOME/.claude/skills/impeccable/SKILL.md"
+    echo stub > "$HOME/.claude/agents/impeccable-documenter.md"
+    settings="$HOME/.claude/settings.json"
+    [ -f "$settings" ] || echo '{}' > "$settings"
+    jq --arg c "'$HOME/.claude/skills/impeccable/scripts/impeccable' hook" \
+      '.hooks.Stop += [{hooks: [{type: "command", command: $c}]}] | .description = "Impeccable design detector: stub"' \
+      "$settings" > "$settings.tmp" && mv "$settings.tmp" "$settings"
+    exit
+    ;;
+esac
 prev="" repo="" skill=""
 for arg; do
   [ "$prev" = add ] && repo="$arg"

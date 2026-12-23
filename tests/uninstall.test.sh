@@ -31,6 +31,7 @@ mkdir -p "$HOME/.claude/rules/other-tool" && echo kept > "$HOME/.claude/rules/ot
 [ ! -L "$HOME/.claude/agents/gh44-reviewer.md" ] || fail "agent link left"
 [ -L "$HOME/.claude/skills/foreign" ] || fail "removed a link that is not ours"
 [ ! -e "$HOME/.claude/skills/grilling" ] && [ ! -e "$HOME/.claude/skills/handoff" ] || fail "upstream skill left"
+[ ! -e "$HOME/.claude/skills/impeccable" ] && [ ! -e "$HOME/.claude/agents/impeccable-documenter.md" ] || fail "impeccable left"
 jq -e '.skills == {}' "$HOME/.agents/.skill-lock.json" > /dev/null || fail "lock entries left: $(cat "$HOME/.agents/.skill-lock.json")"
 jq -e '. == {"model":"opus","hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"plugin.sh"}]}]}}' "$HOME/.claude/settings.json" > /dev/null \
   || fail "settings wrong: $(cat "$HOME/.claude/settings.json")"
@@ -52,6 +53,14 @@ mkdir -p "$HOME/.claude/skills/grilling" "$HOME/.agents"
 echo '{"version":3,"skills":{"grilling":{"source":"someone/else"}}}' > "$HOME/.agents/.skill-lock.json"
 "$BRAIN/uninstall.sh" > /dev/null
 [ -d "$HOME/.claude/skills/grilling" ] || fail "removed a skill from another repository"
+
+# An impeccable the user installed before gh44-brain stays, with its hook
+export HOME="$(mktemp -d)"
+npx -y impeccable@0 install
+"$BRAIN/install.sh" > /dev/null
+"$BRAIN/uninstall.sh" > /dev/null
+[ -d "$HOME/.claude/skills/impeccable" ] && [ -f "$HOME/.claude/agents/impeccable-documenter.md" ] || fail "removed the user's impeccable"
+jq -e '[.hooks.Stop[].hooks[].command] | length == 1' "$HOME/.claude/settings.json" > /dev/null || fail "removed the user's impeccable hook"
 
 # Unknown argument stops the run
 "$BRAIN/uninstall.sh" --nope > /dev/null 2>&1 && fail "should reject unknown argument"
