@@ -1,10 +1,10 @@
 # Posting to GitHub
 
-He approves what goes to GitHub: post only what he picks. Show him the full review first, then ask with the question tool, with the full review in each option's `preview` too, so he sees it while he picks. Notes on his pick edit the set before posting: `skip 2, 4`, `only 1, 3`, `3: <new text>`.
+The user approves what goes to GitHub: post only what the user picks. Show the user the full review first, then ask with the question tool, with the full review in each option's `preview` too, so the user sees it while the user picks. Notes on the user's pick edit the set before posting: `skip 2, 4`, `only 1, 3`, `3: <new text>`.
 
 At least one comment:
 
-1. **Pending review**: the comments go into a draft he submits on GitHub. Recommended when any item is 🔴.
+1. **Pending review**: the comments go into a draft the user submits on GitHub. Recommended when any item is 🔴.
 2. **Approve with comments**: one call with `"event": "APPROVE"` and the verdict as `body`; posts at once. Recommended when nothing is 🔴.
 3. **Skip**: post nothing.
 
@@ -13,7 +13,7 @@ No comments:
 1. **Approve PR** (recommended): `gh pr review <n> --approve --body "<verdict>"`. Done when gh confirms the approval; reply with the PR link.
 2. **Skip**: post nothing.
 
-A pending review is a draft only he can see; he edits, picks Approve / Comment / Request changes and submits it on GitHub. Create it with one call and no `event` field, which is what keeps it pending (approve with comments adds `"event": "APPROVE"` and `"body"`):
+A pending review is a draft only the user can see; they edit it, pick Approve / Comment / Request changes and submit it on GitHub. Create it with one call and no `event` field, which is what keeps it pending (approve with comments adds `"event": "APPROVE"` and `"body"`):
 
 ```sh
 gh api repos/{owner}/{repo}/pulls/{n}/reviews --method POST --input review.json
@@ -33,6 +33,6 @@ gh api repos/{owner}/{repo}/pulls/{n}/reviews --method POST --input review.json
 - Use `start_line` + `line` for a comment on a range, `"side": "LEFT"` for a deleted line.
 - Inline comments only land on lines inside the diff. Put any item outside it in the review `body` as `path:line` plus the comment.
 - Write `review.json` to a temp dir and delete it after.
-- GitHub allows one pending review per person per PR. On a 422 about an existing pending review, tell him to submit or discard it and offer to retry.
+- GitHub allows one pending review per person per PR. On a 422 about an existing pending review, tell the user to submit or discard it and offer to retry.
 
-Done when the call returns `"state": "PENDING"` (or `"APPROVED"` for approve with comments): reply with the PR link and the count of comments posted; for a pending review, remind him to submit it on GitHub.
+Done when the call returns `"state": "PENDING"` (or `"APPROVED"` for approve with comments): reply with the PR link and the count of comments posted; for a pending review, remind the user to submit it on GitHub.

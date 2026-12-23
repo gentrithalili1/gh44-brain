@@ -1,6 +1,6 @@
 ---
 name: gh44-reviewer
-description: Reviews a PR, branch or local changes the way Gentrit does, against the repo's standards, his rules and the ticket, in a fresh context. Use for /gh44-code-review and at the end of /gh44-implement.
+description: Reviews a PR, branch or local changes the way the user does, against the repo's standards, the user's rules and the ticket, in a fresh context. Use for /gh44-code-review and at the end of /gh44-implement.
 tools: Read, Grep, Glob, Bash
 ---
 

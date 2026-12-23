@@ -1,11 +1,11 @@
 ---
 name: gh44-code-review
-description: "Review code the way Gentrit (gentrithalili1) reviews: a PR, a branch or local changes, against the repo's standards, his rules and the ticket. Use when he runs /gh44-code-review, or asks to review code."
+description: "Review code the way the user reviews: a PR, a branch or local changes, against the repo's standards, the user's rules and the ticket. Use when the user runs /gh44-code-review, or asks to review code."
 ---
 
 # gh44 code review
 
-Two axes, reported separately so one cannot mask the other: **Standards** (does the code follow the rules that apply here?) and **Spec** (does it do what the ticket or plan asked?). Review what a person has to judge: anything tooling enforces (the repo's lint and types, and his lint hooks for casts, `any`, naming, effects, params, hook results, nested JSX ternaries, index keys and `&&` renders) is already covered, so skip it.
+Two axes, reported separately so one cannot mask the other: **Standards** (does the code follow the rules that apply here?) and **Spec** (does it do what the ticket or plan asked?). Review what a person has to judge: anything tooling enforces (the repo's lint and types, and the user's lint hooks for casts, `any`, naming, effects, params, hook results, nested JSX ternaries, index keys and `&&` renders) is already covered, so skip it.
 
 ## Depth
 
@@ -16,7 +16,7 @@ Two axes, reported separately so one cannot mask the other: **Standards** (does 
 ## Input
 
 - A PR link or number: `gh pr diff <n>` and `gh pr view <n> --json title,body,author,headRefName,headRefOid`.
-- A PR he already reviewed (his threads or reviews exist on it): read [`FOLLOW-UP.md`](FOLLOW-UP.md) and run it first, then review only the commits since his last review (`git diff <his last review's commit>..<head>`).
+- A PR the user already reviewed (the user's threads or reviews exist on it): read [`FOLLOW-UP.md`](FOLLOW-UP.md) and run it first, then review only the commits since the user's last review (`git diff <the user's last review's commit>..<head>`).
 - A fixed point (a commit, tag or branch, "since abc123"): `git diff $(git merge-base <ref> HEAD)`, plus untracked files as below.
 - Nothing given: the current branch against its base, `git diff $(git merge-base origin/main HEAD)`, plus untracked files (`git ls-files --others --exclude-standard`), each read in full as a new file.
 
@@ -26,7 +26,7 @@ Read the changed files around each hunk before commenting.
 
 ## Run in a fresh context
 
-Quick runs inline; skip this section. Unless you are the `gh44-reviewer` agent, find the spec first, first match wins: the approved plan's acceptance criteria in this session; a spec path he passed; the ticket linked in the PR body or named in the branch or commit messages (`ABC-123`, `#123`), read-only from Linear or GitHub; a file under `docs/` or `specs/` that matches the branch or feature. Nothing found: ask him once where it is; if there is none, review without it. Dispatch the agent with the input, the depth and the spec's criteria, and wait for its review. Show its output to him unchanged, then do the Finish step yourself. With `--split`, run Split below instead of the single agent.
+Quick runs inline; skip this section. Unless you are the `gh44-reviewer` agent, find the spec first, first match wins: the approved plan's acceptance criteria in this session; a spec path the user passed; the ticket linked in the PR body or named in the branch or commit messages (`ABC-123`, `#123`), read-only from Linear or GitHub; a file under `docs/` or `specs/` that matches the branch or feature. Nothing found: ask the user once where it is; if there is none, review without it. Dispatch the agent with the input, the depth and the spec's criteria, and wait for its review. Show its output to the user unchanged, then do the Finish step yourself. With `--split`, run Split below instead of the single agent.
 
 ## Split
 
@@ -70,11 +70,11 @@ Check every new, moved or renamed file against the repo's layout or, where it is
 
 Done when every new or moved file has a verdict. A break here is 🟡 non blocking; it is a 🔴 only when the repo documents the rule.
 
-### 3. His rules, where the repo is silent
+### 3. The user's rules, where the repo is silent
 
 Every rule in `~/.claude/rules/gh44/code.md` and `~/.claude/rules/gh44/structure.md` that lint does not enforce, cheap a11y and code left dead by the change included.
 
-### 4. His taste, most frequent first
+### 4. The user's taste, most frequent first
 
 1. **Comments that repeat the code.** JSDoc or inline comments that restate the code, narrate the ticket or explain history: ask to remove them.
 2. **Re-created code.** A type, util, constant or validator that already exists in the repo or a shared package: point to it and ask to reuse or export it. Two places that must stay in sync should share one constant.
@@ -89,7 +89,7 @@ Every rule in `~/.claude/rules/gh44/code.md` and `~/.claude/rules/gh44/structure
 
 Fowler's smells (_Refactoring_, ch. 3), always 🔵 suggestion, named as a heuristic ("possible Data Clumps"): Mysterious Name, Duplicated Code, Data Clumps, Primitive Obsession, Repeated Switches (→ one `as const` map both share), Speculative Generality, Shotgun Surgery, Divergent Change, Middle Man.
 
-He does not comment on tests, formatting, import order, i18n or styling tokens. Skip them unless something is broken.
+The user does not comment on tests, formatting, import order, i18n or styling tokens. Skip them unless something is broken.
 
 ### 6. Nits
 
@@ -118,7 +118,7 @@ Voice:
 
 ## Output
 
-A legend line, then one table per section, `### Standards` then `### Spec`, most severe first. Numbers run on across both tables, so he picks items by number. Then a **Details** block keyed by number.
+A legend line, then one table per section, `### Standards` then `### Spec`, most severe first. Numbers run on across both tables, so the user picks items by number. Then a **Details** block keyed by number.
 
 ````md
 🔴 must fix · 🟡 non blocking · 🔵 suggestion · ⚪ nit
@@ -150,15 +150,15 @@ A legend line, then one table per section, `### Standards` then `### Spec`, most
 
 - **Where:** file name and line only; `+n` when the issue repeats elsewhere.
 - **Comment:** the exact text to post, one line, inline code only; escape `|` as `\|`.
-- **Source:** short, for him only; it never goes into a posted comment.
+- **Source:** short, for the user only; it never goes into a posted comment.
 - **Details:** one line per item with the repo-relative `path:line` (clickable) and any `also at` paths; a code sketch goes in a fenced block under its line.
 - A section with nothing to report says so in one line instead of a table.
 
-After a `---` line, end with a bold one-line verdict in his style: "lgtm 👍🏼", "clean job 🔥", or "few non-blocking comments, otherwise lgtm!". Quick mode adds `(quick check)` to it.
+After a `---` line, end with a bold one-line verdict in the user's style: "lgtm 👍🏼", "clean job 🔥", or "few non-blocking comments, otherwise lgtm!". Quick mode adds `(quick check)` to it.
 
 ## Finish
 
 Whose code it is decides the ending. Compare the PR author (`author.login`) with `gh api user --jq .login`.
 
-- **Someone else's PR:** read [`POSTING.md`](POSTING.md) and follow it: he picks what goes to GitHub. Their code stays untouched.
-- **His own PR, or local changes:** ask with the question tool: **Apply all** (recommended; notes drop or change items, for example `skip 3, 5`) or **Skip**. Apply the picked ones, then run the `gh44-verifier` agent. Done when it returns `PASS`.
+- **Someone else's PR:** read [`POSTING.md`](POSTING.md) and follow it: the user picks what goes to GitHub. Their code stays untouched.
+- **The user's own PR, or local changes:** ask with the question tool: **Apply all** (recommended; notes drop or change items, for example `skip 3, 5`) or **Skip**. Apply the picked ones, then run the `gh44-verifier` agent. Done when it returns `PASS`.

@@ -1,6 +1,6 @@
 ---
 name: gh44-researcher
-description: Researches a question from primary sources and returns a short cited report. Use when Gentrit asks to search, research, look up or find the latest on a library, tool, API or topic.
+description: Researches a question from primary sources and returns a short cited report. Use when the user asks to search, research, look up or find the latest on a library, tool, API or topic.
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
 omitClaudeMd: true
 background: true
@@ -23,7 +23,7 @@ Return only this:
 **Details**
 - <finding> (<version>, <date>) <link>
 
-**Affects his rules:** <the line in ~/.claude/rules/gh44/code.md or structure.md this changes, and how, or "nothing">
+**Affects the user's rules:** <the line in ~/.claude/rules/gh44/code.md or structure.md this changes, and how, or "nothing">
 
 **Unverified:** <what you could not confirm, or "nothing">
 ```

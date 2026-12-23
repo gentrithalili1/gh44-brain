@@ -2,7 +2,7 @@
 
 # gh44-brain
 
-**Gentrit's personal agent brain for Claude Code.**
+**A personal agent brain for Claude Code.**
 
 Clone it once and every Claude Code session, in any repository, works the same; same rules, same workflow, same code conventions. Lint hooks check the code for free, and it learns from the corrections.
 
@@ -11,6 +11,8 @@ git clone git@github.com:gentrithalili1/gh44-brain.git && gh44-brain/install.sh
 ```
 
 > The repository's own `CLAUDE.md` / `AGENTS.md` always wins on code conventions. gh44-brain fills the gaps.
+
+**Use it yourself:** fork it, then clone your fork and run `install.sh`. On a fork, it asks who you are and writes that into `CLAUDE.md`. The skills, agents and hooks work for anyone; the rules in `rules/` are Gentrit's, a starting point to keep, edit or delete. `/gh44-learn` commits and pushes to your fork, so the brain adapts to you over time. Clear `log.md` to start your own history.
 
 <br>
 <br>
@@ -26,7 +28,7 @@ flowchart LR
     U --> S
     H --> S
     S -->|correction| N[inbox.md]
-    N -->|/gh44-learn| R[new rule in gh44-brain]
+    N -->|/gh44-learn review| R[new rule in gh44-brain]
     R -->|commit + push| C
 ```
 
@@ -100,7 +102,7 @@ In workflow order. _You type_ = only runs when you call it. _Auto_ = Claude also
 | `/gh44-create-pr`                              | Auto     | Verifies, commits, pushes, opens the PR; Matt's `pr` writes the body.                                                                                                                                           |
 | `/gh44-address-review [pr]`                    | You type | Works through review comments and failing CI on your PR; pushes on "ship", replies left pending.                                                                                                                 |
 | `/gh44-handoff [next focus]`                   | You type | Runs Matt's `handoff`, then prints the commands to continue in a fresh session.                                                                                                                                 |
-| `/gh44-learn` · `ingest` · `tidy` · `retro`    | Auto     | Turns corrections into rules (see [Learning](#learning)).                                                                                                                                                       |
+| `/gh44-learn review` · `retro` · `<text>`      | You type | `review` goes through the inbox and the rules in one table; `retro` looks back over a chat; `<text>` learns it now (see [Learning](#learning)).                                                                                                                                                      |
 
 <br><br>
 
@@ -192,9 +194,9 @@ Each runs in its own context and returns only a result. The long ones run in the
 
 | When            | Hook                                     | Does                                                                                                                     |
 | --------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Session start   | `budget-check.sh`                        | Warns when rules pass 160 lines or the inbox fills up                                                                    |
+| Session start   | `budget-check.sh`                        | Suggests `/gh44-learn review` when rules pass 160 lines or the inbox holds 10 items                                             |
 | Session start   | `update-upstream.sh`                     | Once a week, updates the upstream skills in the background; the next session reports what changed, with a diff             |
-| Every prompt    | `capture-corrections.sh`, `mark-turn.sh` | Saves short corrections to the inbox; marks the turn start                                                               |
+| Every prompt    | `capture-corrections.sh`, `mark-turn.sh` | Saves short corrections to the inbox for `/gh44-learn review`; marks the turn start                                                               |
 | After a TS edit | `check-code.sh`                          | Fixes what ESLint can, quietly                                                                                           |
 | Herdr change    | `herdr-sync.sh`                          | Once per turn, when a Herdr setup file changed: record it in `gh44-omnia`                                               |
 | End of turn     | `check-changed.sh`                       | Reports what is left in the TS files changed this turn                                                                   |
@@ -217,13 +219,18 @@ A repo's git-excluded `.worktree-setup.sh` replaces the default setup.
 
 ## Learning
 
-gh44-brain gets better every time I correct it.
+Corrections collect in an inbox while you work. One command turns them into rules, and rules a linter can check into lint rules.
 
-1. **Capture.** A short prompt starting with _don't, never, always, stop, prefer_ or _not like this_ is saved to `inbox.md`.
-2. **Learn.** Claude writes the rule to the right place here, commits and pushes. When unsure, it asks first.
-3. **Ingest.** `/gh44-learn ingest` sorts what is left in the inbox, including notes and links I paste there.
-4. **Tidy.** `/gh44-learn tidy` merges duplicates, drops stale rules and keeps the core under 160 lines.
-5. **Retro.** `/gh44-learn retro` looks back over a session for friction I never corrected and proposes fixes. Gaps in a team repo come back as suggestions only.
+**Budget.** `CLAUDE.md` plus `rules/` load into every session, so every line costs tokens on every turn and thins attention on the rest. They stay at 160 lines or fewer. Lint rules cost no tokens, so moving a rule into lint frees budget.
+
+| When | What happens |
+| --- | --- |
+| You correct Claude | Saved to `inbox.md`: a short prompt starting with _don't, never, always, stop, prefer_ or _not like this_ by a hook, anything else by Claude. Claude does the task; no rule is written yet. |
+| You paste a note or link into `inbox.md` | Reviewed with the rest. |
+| `/gh44-learn <text>` or "learn this" | Written now, committed and pushed. Claude asks first only when unsure. |
+| `/gh44-learn review` | Goes through the inbox, sweeps the rules for anything lint can check, and finds duplicates, stale rules and budget overruns. One table, one row per finding: **add**, **lint**, **merge**, **remove**, **move** or **drop**. Answer `all`, numbers or an edit; picks are applied, tested, committed and pushed, and the inbox is emptied. |
+| `/gh44-learn retro` | Looks back over a chat for friction nobody corrected and proposes fixes in the same table. Gaps in a team repo come back as suggestions only. |
+| Session start | A note suggests `/gh44-learn review` when the inbox holds 10 items or the rules pass 160 lines. |
 
 Every change is recorded in [`log.md`](log.md).
 

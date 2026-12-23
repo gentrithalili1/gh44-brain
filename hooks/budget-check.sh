@@ -15,14 +15,14 @@ done
 if [ "${#core[@]}" -gt 0 ]; then
   lines="$(awk 'END { print NR }' "${core[@]}")"
   if [ "$lines" -gt "$limit" ]; then
-    echo "gh44: core CLAUDE.md plus rules is $lines lines (budget $limit). Suggest /gh44-learn tidy to the user."
+    echo "gh44: the rules loaded in every session (CLAUDE.md plus rules/) are $lines lines, over the $limit-line budget; each line costs tokens on every turn. Suggest /gh44-learn review to the user: it moves what lint can check into lint rules and trims the rest."
   fi
 fi
 
 if [ -f "$inbox" ]; then
   items="$(awk '/<!-- items below -->/ { below = 1; next } below && /^- / { count++ } END { print count + 0 }' "$inbox")"
   if [ "$items" -ge "$inbox_limit" ]; then
-    echo "gh44: inbox has $items items. Suggest /gh44-learn ingest to the user."
+    echo "gh44: inbox has $items items. Suggest /gh44-learn review to the user."
   fi
 fi
 exit 0
