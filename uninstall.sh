@@ -8,6 +8,7 @@ CLAUDE_DIR="$HOME/.claude"
 SETTINGS="$CLAUDE_DIR/settings.json"
 UPSTREAM="$BRAIN/upstream-skills.txt"
 SKILL_LOCK="$HOME/.agents/.skill-lock.json"
+CLI_SKILLS="$CLAUDE_DIR/.gh44-brain-cli-skills"
 REMOVE_REPO_FLAG="--remove-repo"
 INBOX_MARKER="<!-- items below -->"
 STEPS=4
@@ -135,6 +136,31 @@ if [ -f "$UPSTREAM" ] && [ -f "$SKILL_LOCK" ]; then
     printf '%s\n' "$updated" > "$SKILL_LOCK"
     dropped=$((dropped + 1))
   done < <(tr -d '\r' < "$UPSTREAM")
+fi
+# Skills installed by their own CLI, listed by install.sh: also drop their subagents and hooks.
+if [ -f "$CLI_SKILLS" ]; then
+  while IFS= read -r skill; do
+    [ -n "$skill" ] || continue
+    rm -rf "${CLAUDE_DIR:?}/skills/$skill"
+    rm -f "$CLAUDE_DIR/agents/$skill"-*.md
+    if [ -f "$SETTINGS" ]; then
+      updated="$(jq --arg script "skills/$skill/scripts/" '
+        if .hooks then
+          .hooks |= with_entries(
+            .value |= (map(.hooks |= map(select((.command // "") | gsub("\\\\"; "/") | contains($script) | not)))
+              | map(select(.hooks | length > 0))))
+          | .hooks |= with_entries(select(.value | length > 0))
+          | if .hooks == {} then del(.hooks) else . end
+        else . end
+        | if (.description? // "") | startswith("Impeccable design detector") then del(.description) else . end' "$SETTINGS")"
+      if [ "$updated" != "$(jq . "$SETTINGS")" ]; then
+        [ "$removed" -gt 0 ] || cp "$SETTINGS" "$SETTINGS.bak.$(date +%Y%m%d%H%M%S)"
+        printf '%s\n' "$updated" > "$SETTINGS"
+      fi
+    fi
+    dropped=$((dropped + 1))
+  done < "$CLI_SKILLS"
+  rm "$CLI_SKILLS"
 fi
 changes=$((changes + dropped))
 ok "$dropped removed"
