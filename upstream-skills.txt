@@ -11,4 +11,7 @@ mattpocock/skills pr
 mattpocock/skills writing-for-agents
 mattpocock/skills prototype
 mattpocock/skills diagnosing-bugs manual
+mattpocock/skills improve-codebase-architecture manual
+mattpocock/skills wait-what manual
+mattpocock/skills to-questionnaire manual
 pbakaus/impeccable impeccable cli

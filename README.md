@@ -92,6 +92,7 @@ In workflow order. _You type_ = only runs when you call it. _Auto_ = Claude also
 | `/gh44-clarify [ticket]`                       | You type | Reads the ticket, then runs Matt's `grilling` unchanged.                                                                                                                                                        |
 | `/gh44-plan [ticket]`                          | You type | Goal, approach and tasks from the conversation or a ticket; suggests a split when it is too big.                                                                                                                |
 | `/gh44-prototype [question]` | You type | Throwaway UI or state variants on a `prototype/<name>` branch, via Matt's `prototype`. |
+| `/gh44-improve-codebase-architecture [area]` | You type | Runs Matt's `improve-codebase-architecture`: an HTML report of refactors worth doing, then `grilling` on the one you pick. Follows `structure.md`, writes no docs to the repo unasked, hands over to `/gh44-plan`. |
 | `/gh44-implement [ticket] [--worktree [name]] [--here]` | You type | Hands the plan to the background implementer (or builds here with `--here`), then verifies, reviews and reports. |
 | `/gh44-debug`                                  | Auto     | Runs Matt's `diagnosing-bugs` for hard bugs, slowdowns and Sentry issues; an obvious cause is fixed directly.                                                                                                                                                      |
 | `/gh44-code-review [pr] [--quick\|--split]`    | Auto     | Reviews a PR, branch or local changes on **Standards** (repo rules → file structure → my rules → my habits → smells → nits) and **Spec** (the ticket's criteria). Deep by default; `--quick` checks the diff only; `--split` runs 3 focused reviewers plus challengers for big PRs. Short lowercase comments. Someone else's PR: pending review or approve with comments. Yours: applies what you pick. |
@@ -114,11 +115,14 @@ Installed unchanged from [`upstream-skills.txt`](upstream-skills.txt) and update
 | `grilling`           | `/gh44-clarify`                                                       |
 | `handoff`            | `/gh44-handoff`                                                       |
 | `tdd`                | `/gh44-implement` for every slice, and Claude for any test-first work |
-| `codebase-design`    | `tdd`, when an interface's shape is unclear                           |
+| `codebase-design`    | `tdd` and `/gh44-improve-codebase-architecture`                       |
 | `pr`                 | `/gh44-create-pr`, and Claude whenever it writes a PR body            |
-| `writing-for-agents` | Claude, when writing skills, rules or a `CLAUDE.md`                   |
+| `writing-for-agents` | `/gh44-learn`, and Claude when writing skills, rules or a `CLAUDE.md` |
 | `prototype` | `/gh44-prototype`, and Claude when you ask to try out a UI or a state model |
 | `diagnosing-bugs` | `/gh44-debug` |
+| `improve-codebase-architecture` | `/gh44-improve-codebase-architecture` |
+| `/wait-what` | You, when an answer did not land: Claude explains it again in plain English |
+| `/to-questionnaire` | You, when someone else has to decide: writes the questions to send them as a Markdown file in the current folder |
 
 <br>
 
@@ -244,7 +248,7 @@ gh44/uninstall.sh --remove-repo  # also delete the repo
 gh44/
 ├── CLAUDE.md            # linked to ~/.claude/CLAUDE.md
 ├── skills/
-│   ├── think/           # clarify, plan, prototype
+│   ├── think/           # clarify, plan, prototype, improve-codebase-architecture
 │   ├── build/           # implement, debug
 │   ├── ship/            # create-pr, address-review, resolve-conflicts, code-review
 │   └── meta/            # learn, handoff
