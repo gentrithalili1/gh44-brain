@@ -1,5 +1,7 @@
 # Skills installed as they are from other repositories; gh44 skills and Claude call them by name.
-# One "<repository> <skill> [cli]" per line. install.sh installs them, uninstall.sh removes them.
+# One "<repository> <skill> [manual | cli]" per line. install.sh installs them, uninstall.sh removes them.
+# hooks/update-upstream.sh updates them weekly, except the cli ones.
+# manual: runs only when typed as /<skill>, never picked by Claude on its own.
 # cli: installed by its own `npx <skill> install`, which also adds its subagents and hooks.
 mattpocock/skills grilling
 mattpocock/skills handoff
@@ -8,4 +10,8 @@ mattpocock/skills codebase-design
 mattpocock/skills pr
 mattpocock/skills writing-for-agents
 mattpocock/skills prototype
+mattpocock/skills diagnosing-bugs manual
+mattpocock/skills improve-codebase-architecture manual
+mattpocock/skills wait-what manual
+mattpocock/skills to-questionnaire manual
 pbakaus/impeccable impeccable cli

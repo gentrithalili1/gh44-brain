@@ -5,18 +5,18 @@ description: "Review code the way Gentrit (gentrithalili1) reviews: a PR, a bran
 
 # gh44 code review
 
-Two axes, reported separately so one cannot mask the other: **Standards** (does the code follow the rules that apply here?) and **Spec** (does it do what the ticket or plan asked?). The voice comes from his real review comments (57 comments on 31 PRs). Review what a person has to judge: anything tooling enforces (the repo's lint and types, and his lint hooks for casts, `any`, naming, effects, params, hook results, nested JSX ternaries, index keys and `&&` renders) is already covered, so skip it.
+Two axes, reported separately so one cannot mask the other: **Standards** (does the code follow the rules that apply here?) and **Spec** (does it do what the ticket or plan asked?). Review what a person has to judge: anything tooling enforces (the repo's lint and types, and his lint hooks for casts, `any`, naming, effects, params, hook results, nested JSX ternaries, index keys and `&&` renders) is already covered, so skip it.
 
 ## Depth
 
-- **Deep** (default): dig into the details, see Deep pass below.
+- **Deep** (default): dig into the details.
 - **Quick** (`--quick` or "quick" in the args): the diff and its hunks only. Skip the agent, the ticket, the Deep pass, taste 5-8 and smells. Report only 🔴 and clear rule breaks, at most 5 items. Done when every hunk is read once.
-- **Split** (`--split`): big (>~400 lines) or risky diffs; about 3-4x the tokens of Deep. See Split below.
+- **Split** (`--split`): big (>~400 lines) or risky diffs; about 3-4x the tokens of Deep.
 
 ## Input
 
 - A PR link or number: `gh pr diff <n>` and `gh pr view <n> --json title,body,author,headRefName,headRefOid`.
-- A PR he already reviewed (his threads or reviews exist on it): run **Follow-up** below first, then review only the commits since his last review (`git diff <his last review's commit>..<head>`).
+- A PR he already reviewed (his threads or reviews exist on it): read [`FOLLOW-UP.md`](FOLLOW-UP.md) and run it first, then review only the commits since his last review (`git diff <his last review's commit>..<head>`).
 - A fixed point (a commit, tag or branch, "since abc123"): `git diff $(git merge-base <ref> HEAD)`, plus untracked files as below.
 - Nothing given: the current branch against its base, `git diff $(git merge-base origin/main HEAD)`, plus untracked files (`git ls-files --others --exclude-standard`), each read in full as a new file.
 
@@ -41,14 +41,13 @@ Quick runs inline; skip this section. Unless you are the `gh44-reviewer` agent, 
 
 - **Standards sources:** every file in the repo that says how code is written: `CLAUDE.md` / `AGENTS.md` (root and in the changed folders), `CONTRIBUTING.md`, `CODING_STANDARDS.md`, `.cursor/rules/`, and docs folders about conventions.
 - **Spec:** the acceptance criteria passed in; without them, the Spec section says "no spec found".
-
 - **PR context** (deep, PR input): the body, linked issues, screenshots, `gh pr view <n> --comments` and the commit list. Skip what other reviewers already said.
 
-Done when you can list both before reading the diff.
+Done when you can list the standards sources and the spec before reading the diff.
 
 ## Deep pass
 
-Exploit the details. For every changed hunk:
+For every changed hunk:
 
 - **Callers:** grep the importers and callers of each changed export, prop or type; flag the ones the change breaks or forgets.
 - **Edge cases:** empty, `null`/`undefined`, loading, error, a second click, a stale value after submit, a race between two requests.
@@ -67,19 +66,13 @@ Every place the diff breaks a documented repo rule. A documented rule can be Mus
 
 ### 2. File structure
 
-Every new, moved or renamed file, checked against the repo's layout or, where it is silent, `~/.claude/rules/gh44/structure.md`:
-
-- **Unit shape:** `Thing.tsx`, `Thing.test.tsx`, `index.ts`; `index.ts` only re-exports; `utils/` only pure files; `components/` and `hooks/` only units.
-- **Elements:** presentational pieces in `Thing.elements.tsx`; a piece with a hook, handler, logic or copy in `components/`.
-- **Placement:** one importer puts the file inside it; two or more put it in their lowest common folder.
-- **Import direction:** component → hook → pure; no React, i18n or toasts in `utils/` or `types.ts`.
-- **Homes:** copy in `messages.ts`, types in `types.ts`, constants in `utils/`, GraphQL beside its hook.
+Check every new, moved or renamed file against the repo's layout or, where it is silent, `~/.claude/rules/gh44/structure.md`: unit shape, elements, placement by importers, import direction and homes.
 
 Done when every new or moved file has a verdict. A break here is 🟡 non blocking; it is a 🔴 only when the repo documents the rule.
 
 ### 3. His rules, where the repo is silent
 
-His rules in `~/.claude/rules/gh44/code.md` and `~/.claude/rules/gh44/structure.md`: logic that could stand alone as a hook or util, long hook names, state lifted too high, boolean piles instead of a status union, non-exhaustive `switch`, boolean props instead of a `variant`, wrong element or missing cheap a11y (`div` with `onClick`, input without a label, icon-only button without `aria-label`, focus lost when a dialog closes, a control the keyboard can't reach), magic values, swallowed errors, floating promises, and code left dead by the change.
+Every rule in `~/.claude/rules/gh44/code.md` and `~/.claude/rules/gh44/structure.md` that lint does not enforce, cheap a11y and code left dead by the change included.
 
 ### 4. His taste, most frequent first
 
@@ -94,17 +87,7 @@ His rules in `~/.claude/rules/gh44/code.md` and `~/.claude/rules/gh44/structure.
 
 ### 5. Smells
 
-Fowler's smells (_Refactoring_, ch. 3), always 🔵 suggestion, named as a heuristic ("possible Data Clumps"):
-
-- **Mysterious Name**: a name that does not reveal what it does or holds → rename it.
-- **Duplicated Code**: the same logic shape in more than one hunk or file of the change → extract the shared shape.
-- **Data Clumps**: the same few props or params travelling together → one type.
-- **Primitive Obsession**: a string or number standing in for a domain concept → its own small type or union.
-- **Repeated Switches**: the same `switch` or `if` chain on one union in more than one place → one `as const` map both share.
-- **Speculative Generality**: options, params or abstractions the ticket does not need → inline until a real need shows.
-- **Shotgun Surgery**: one logical change forcing scattered edits → gather what changes together.
-- **Divergent Change**: one file edited for several unrelated reasons → split it.
-- **Middle Man**: a component, hook or function that only passes through → call the real target.
+Fowler's smells (_Refactoring_, ch. 3), always 🔵 suggestion, named as a heuristic ("possible Data Clumps"): Mysterious Name, Duplicated Code, Data Clumps, Primitive Obsession, Repeated Switches (→ one `as const` map both share), Speculative Generality, Shotgun Surgery, Divergent Change, Middle Man.
 
 He does not comment on tests, formatting, import order, i18n or styling tokens. Skip them unless something is broken.
 
@@ -177,71 +160,5 @@ After a `---` line, end with a bold one-line verdict in his style: "lgtm 👍�
 
 Whose code it is decides the ending. Compare the PR author (`author.login`) with `gh api user --jq .login`.
 
-- **Someone else's PR:** the Pending review below. Never edit their code.
+- **Someone else's PR:** read [`POSTING.md`](POSTING.md) and follow it: he picks what goes to GitHub. Their code stays untouched.
 - **His own PR, or local changes:** ask with the question tool: **Apply all** (recommended; notes drop or change items, for example `skip 3, 5`) or **Skip**. Apply the picked ones, then run the `gh44-verifier` agent. Done when it returns `PASS`.
-
-## Follow-up
-
-For someone else's PR he already reviewed. Runs in this session.
-
-1. **Gather** with `gh api graphql`: `reviewThreads` with `id`, `isResolved`, path, line and every comment's author, body and date; his reviews with their `commit.oid`. Keep all his unresolved threads, also those where the last comment is his: the author may have fixed them silently or ignored them.
-2. **Take per thread**, after reading the code at that line on the head commit:
-   - ✅ **fixed**: the ask is done, with or without a reply. Reply "nice, thanks!" or similar plus the fixing commit as a short link, and resolve. The commit: the one since his review that touched that line (`git log <his review commit>..<head> -L <line>,<line>:<path>`), linked as `[abc1234](<pr url>/commits/<full sha>)`.
-   - 🤝 **agree**: their push back holds. Reply "fair, let's keep it", and resolve.
-   - ↩️ **hold**: the issue stands. Reply with the reason in one line, keep open.
-   - ❓ **answer**: they asked something. Answer it, keep open.
-   - 🔔 **nudge**: no reply and no commit since his comment touched that line. Ping in one line ("this one still open?"), keep open.
-3. **Show** one table, legend above, in the voice of "How to write the comments":
-
-```md
-✅ fixed · 🤝 agree · ↩️ hold · ❓ answer · 🔔 nudge
-
-| # |   | Where | Their reply | Reply |
-|---|---|---|---|---|
-| 1 | ✅ | `File.tsx:42` | done, switched to `useJob` | nice, thanks! [abc1234](…) |
-| 2 | ↩️ | `useThing.ts:12` | it's needed for the modal | modal already gets it via props no? |
-| 3 | 🔔 | `JobCard.tsx:8` | (no reply) | this one still open? |
-```
-
-Numbers run on into the review of new commits that follows, so one question covers both.
-
-4. **Post** with the Pending review question. Thread replies go into the same pending review: GraphQL `addPullRequestReview` (no `event`), then `addPullRequestReviewThreadReply` per thread with that review's id. Resolve the ✅ and 🤝 threads with `resolveReviewThread` only after the review is created; resolving shows at once, replies show when he submits.
-
-## Pending review
-
-He approves what goes to GitHub: post only what he picks. Show him the full review first, then ask with the question tool, with the full review in each option's `preview` too, so he sees it while he picks. Notes on his pick edit the set before posting: `skip 2, 4`, `only 1, 3`, `3: <new text>`.
-
-At least one comment:
-
-1. **Pending review**: the comments go into a draft he submits on GitHub. Recommended when any item is 🔴.
-2. **Approve with comments**: one call with `"event": "APPROVE"` and the verdict as `body`; posts at once. Recommended when nothing is 🔴.
-3. **Skip**: post nothing.
-
-No comments:
-
-1. **Approve PR** (recommended): `gh pr review <n> --approve --body "<verdict>"`. Done when gh confirms the approval; reply with the PR link.
-2. **Skip**: post nothing.
-
-A pending review is a draft only he can see; he edits, picks Approve / Comment / Request changes and submits it on GitHub. Create it with one call and no `event` field, which is what keeps it pending (approve with comments adds `"event": "APPROVE"` and `"body"`):
-
-```sh
-gh api repos/{owner}/{repo}/pulls/{n}/reviews --method POST --input review.json
-```
-
-```json
-{
-  "commit_id": "<headRefOid from gh pr view --json headRefOid>",
-  "comments": [
-    { "path": "src/hooks/useThing.ts", "line": 12, "side": "RIGHT", "body": "extra request every render, `country` is already on the entity no?" }
-  ]
-}
-```
-
-- One inline comment per item, on its exact line; each `also at` location gets its own short comment that names the issue and the ask on its own.
-- Body: the Comment cell and any code sketch from Details, unchanged, after a lowercase prefix: `nit: `, `non blocking: ` or `suggestion: `. A 🔴 item has no prefix.
-- Use `start_line` + `line` for a comment on a range, `"side": "LEFT"` for a deleted line.
-- Inline comments only land on lines inside the diff. Put any item outside it in the review `body` as `path:line` plus the comment.
-- Write `review.json` to a temp dir and delete it after.
-- GitHub allows one pending review per person per PR. On a 422 about an existing pending review, tell him to submit or discard it and offer to retry.
-
-Done when the call returns `"state": "PENDING"` (or `"APPROVED"` for approve with comments): reply with the PR link and the count of comments posted; for a pending review, remind him to submit it on GitHub.

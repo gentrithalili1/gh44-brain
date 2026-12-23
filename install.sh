@@ -341,6 +341,8 @@ if [ -e "$CLAUDE_DIR/skills/impeccable" ] && [ -f "$SKILL_LOCK" ]; then
   done
 fi
 
+changes=$((changes + $("$BRAIN/hooks/update-upstream.sh" --apply-manual)))
+
 step 5 Hooks
 # inbox.md is gitignored, so a fresh clone needs one for capture-corrections to write to.
 if [ ! -f "$BRAIN/inbox.md" ]; then
@@ -367,6 +369,7 @@ add_hook() {
   added=$((added + 1))
 }
 add_hook SessionStart budget-check.sh
+add_hook SessionStart update-upstream.sh
 add_hook UserPromptSubmit capture-corrections.sh
 add_hook UserPromptSubmit mark-turn.sh
 add_hook PostToolUse check-code.sh "Edit|Write|MultiEdit"
@@ -382,7 +385,7 @@ for script in load-structure.sh worktree-keyword.sh; do
   fi
 done
 changes=$((changes + added))
-ok "6 hooks$(changed "$added")"
+ok "7 hooks$(changed "$added")"
 
 if [ "$changes" -eq 0 ]; then
   printf '\n%sUp to date.%s\n\n' "$bold" "$reset"

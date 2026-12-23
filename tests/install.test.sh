@@ -47,8 +47,8 @@ done
 )
 [ "$(readlink "$HOME/.claude/skills/gh44-debug")" = "$BRAIN/skills/build/gh44-debug" ] || fail "debug not linked"
 [ "$(readlink "$HOME/.claude/agents/gh44-reviewer.md")" = "$BRAIN/agents/gh44-reviewer.md" ] || fail "reviewer agent not linked"
-jq -e --arg c "$BRAIN/hooks/budget-check.sh" \
-  '[.hooks.SessionStart[].hooks[].command] == ["plugin.sh", $c]' "$HOME/.claude/settings.json" > /dev/null \
+jq -e --arg c "$BRAIN/hooks/budget-check.sh" --arg u "$BRAIN/hooks/update-upstream.sh" \
+  '[.hooks.SessionStart[].hooks[].command] == ["plugin.sh", $c, $u]' "$HOME/.claude/settings.json" > /dev/null \
   || fail "hooks wrong: $(cat "$HOME/.claude/settings.json")"
 ls "$HOME/.claude/" | grep -q 'settings.json.bak.' || fail "no backup"
 jq -e --arg c "$BRAIN/hooks/capture-corrections.sh" \
@@ -64,12 +64,14 @@ grep -qx -- "-y skills@1.7.2 add mattpocock/skills -g -a claude-code --copy -y -
 [ -f "$HOME/.claude/skills/grilling/SKILL.md" ] && [ ! -L "$HOME/.claude/skills/grilling" ] || fail "grilling not copied"
 [ -f "$HOME/.claude/skills/handoff/SKILL.md" ] || fail "handoff not copied"
 grep -qx -- "-y impeccable@4.13.20 install -y --providers=claude --scope=global" "$HOME/npx.log" || fail "impeccable not installed: $(cat "$HOME/npx.log")"
+grep -qx 'disable-model-invocation: true' "$HOME/.claude/skills/diagnosing-bugs/SKILL.md" || fail "manual skill can still auto-run"
+grep -q 'disable-model-invocation' "$HOME/.claude/skills/grilling/SKILL.md" && fail "auto skill made manual"
 grep -lF impeccable "$HOME"/.claude/settings.json.bak.* > /dev/null && fail "settings backed up after impeccable changed them"
 
 # Second run changes nothing
 "$BRAIN/install.sh" | grep -q "Up to date" || fail "second run was not a no-op"
 [ "$(wc -l < "$HOME/npx.log")" -eq "$(grep -cv '^#' "$BRAIN/upstream-skills.txt")" ] || fail "installed upstream skills again: $(cat "$HOME/npx.log")"
-jq -e '[.hooks.SessionStart, .hooks.UserPromptSubmit, .hooks.PreToolUse, .hooks.PostToolUse, .hooks.Stop | length] == [2, 2, 0, 2, 2]' "$HOME/.claude/settings.json" > /dev/null || fail "hook duplicated"
+jq -e '[.hooks.SessionStart, .hooks.UserPromptSubmit, .hooks.PreToolUse, .hooks.PostToolUse, .hooks.Stop | length] == [3, 2, 0, 2, 2]' "$HOME/.claude/settings.json" > /dev/null || fail "hook duplicated"
 
 # Skills impeccable replaced are removed, a copy from another repository stays
 (
@@ -95,7 +97,7 @@ jq -e '.hooks.PreToolUse == null' "$HOME/.claude/settings.json" > /dev/null || f
 # No settings.json yet
 export HOME="$(mktemp -d)"
 "$BRAIN/install.sh" > /dev/null
-jq -e '.hooks.SessionStart | length == 1' "$HOME/.claude/settings.json" > /dev/null || fail "settings not created"
+jq -e '.hooks.SessionStart | length == 2' "$HOME/.claude/settings.json" > /dev/null || fail "settings not created"
 
 # Real files are never overwritten
 export HOME="$(mktemp -d)"
@@ -144,7 +146,7 @@ moved="$(mktemp -d)/moved"
 mv "$spaced" "$moved"
 rm "$HOME/.claude/CLAUDE.md" && rm -rf "$HOME/.claude/rules" "$HOME/.claude/skills/"*
 "$moved/install.sh" > /dev/null
-jq -e --arg c "$moved/hooks/budget-check.sh" '[.hooks.SessionStart[].hooks[].command] == [$c]' "$HOME/.claude/settings.json" > /dev/null \
+jq -e --arg c "$moved/hooks/budget-check.sh" --arg u "$moved/hooks/update-upstream.sh" '[.hooks.SessionStart[].hooks[].command] == [$c, $u]' "$HOME/.claude/settings.json" > /dev/null \
   || fail "moved brain left a stale hook: $(jq -c '.hooks' "$HOME/.claude/settings.json")"
 
 # Removed skills leave no dangling links
