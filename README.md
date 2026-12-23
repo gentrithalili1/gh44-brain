@@ -20,7 +20,7 @@ git clone git@github.com:gentrithalili1/gh44-brain.git && gh44-brain/install.sh
 ```mermaid
 flowchart LR
     I[install.sh] -->|links| C["~/.claude<br/>CLAUDE.md · rules · skills · agents"]
-    I -->|installs| U[Matt's and design skills<br/>upstream-skills.txt]
+    I -->|installs| U[Matt's skills and Impeccable<br/>upstream-skills.txt]
     I -->|registers| H[hooks]
     C --> S((Claude Code session<br/>in any repo))
     U --> S
@@ -123,15 +123,19 @@ Installed unchanged from [`upstream-skills.txt`](upstream-skills.txt). Update wi
 
 ### Design
 
-From [Emil Kowalski](https://github.com/emilkowalski/skills) and [Anthropic](https://github.com/anthropics/skills). Marked `manual` in [`upstream-skills.txt`](upstream-skills.txt): they run only when you type them, never on their own. `install.sh` re-applies this after `npx skills update -g`.
+[Impeccable](https://github.com/pbakaus/impeccable) by [Paul Bakaus](https://www.paulbakaus.com): one skill with a command per design job. `install.sh` runs its own installer, which also adds its subagents and a hook that checks UI edits. Update with `npx impeccable update --global`. Docs: [impeccable.style/docs](https://impeccable.style/docs).
 
-| Skill                 | What it does                                                                  |
-| --------------------- | ----------------------------------------------------------------------------- |
-| `/frontend-design`    | Visual direction: typography, palette, layout, no templated defaults          |
-| `/apple-design`       | Apple-style feel: springs, gestures, interruptibility, materials, typography  |
-| `/animate`            | Builds an animation: curve, duration, properties, interruption, exit          |
-| `/review-animations`  | Strict review of motion code                                                  |
-| `/break-ui`           | Stress-tests a component with worst-case data                                 |
+| Command                          | What it does                                                    |
+| -------------------------------- | --------------------------------------------------------------- |
+| `/impeccable init`               | Once per project: writes `PRODUCT.md`, which every command reads |
+| `/impeccable shape <target>`     | Plans the UX before code                                        |
+| `/impeccable critique <target>`  | Scored UX review, with what to fix first                        |
+| `/impeccable audit <target>`     | Accessibility, performance, theming and responsive checks       |
+| `/impeccable animate <target>`   | Adds transitions and interaction feedback                       |
+| `/impeccable harden <target>`    | Errors, i18n, overflow and edge cases                           |
+| `/impeccable polish <target>`    | Final pass before shipping                                      |
+
+Type `/impeccable` alone for the full list.
 
 <br>
 
@@ -232,7 +236,7 @@ gh44/uninstall.sh --remove-repo  # also delete the repo
 
 `install.sh` installs `jq` and the lint packages, links `CLAUDE.md`, `rules/` (as `~/.claude/rules/gh44`, so other tools' rules stay out of the brain), skills (flat, out of their group folders) and agents into `~/.claude`, installs the skills in `upstream-skills.txt`, and registers the 6 hooks. It stops before changing anything when a real file is in the way, and backs up `settings.json`.
 
-`uninstall.sh` removes only what gh44-brain added. `--remove-repo` refuses when something would be lost: uncommitted changes, unpushed commits or inbox items.
+`uninstall.sh` removes only what gh44-brain added: an Impeccable you installed yourself stays, and so does its engine folder `~/.impeccable`. `--remove-repo` refuses when something would be lost: uncommitted changes, unpushed commits or inbox items.
 
 ```text
 gh44/
@@ -243,7 +247,7 @@ gh44/
 │   ├── ship/            # create-pr, address-review, resolve-conflicts, code-review
 │   └── meta/            # learn, handoff
 ├── rules/  agents/  hooks/  lint/  tests/
-├── upstream-skills.txt  # Matt's and design skills, installed from their repos
+├── upstream-skills.txt  # Matt's skills and Impeccable, installed from their repos
 ├── install.sh  uninstall.sh
 ├── log.md               # every rule learned
 └── inbox.md             # captured corrections (gitignored)
@@ -262,3 +266,5 @@ If you use the [Herdr app](https://herdr.dev), [gh44-omnia](https://github.com/g
 ## Credits
 
 Some skills are adapted from, or call, [Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT). See [`NOTICE`](NOTICE).
+
+Design work runs on [Impeccable](https://github.com/pbakaus/impeccable) by [Paul Bakaus](https://www.paulbakaus.com) (Apache 2.0), installed unchanged from its own installer.
