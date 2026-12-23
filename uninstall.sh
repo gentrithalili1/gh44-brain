@@ -162,6 +162,7 @@ if [ -f "$CLI_SKILLS" ]; then
   done < "$CLI_SKILLS"
   rm "$CLI_SKILLS"
 fi
+rm -f "$CLAUDE_DIR"/.gh44-upstream.*
 changes=$((changes + dropped))
 ok "$dropped removed"
 

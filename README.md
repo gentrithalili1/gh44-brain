@@ -93,7 +93,7 @@ In workflow order. _You type_ = only runs when you call it. _Auto_ = Claude also
 | `/gh44-plan [ticket]`                          | You type | Goal, approach and tasks from the conversation or a ticket; suggests a split when it is too big.                                                                                                                |
 | `/gh44-prototype [question]` | You type | Throwaway UI or state variants on a `prototype/<name>` branch, via Matt's `prototype`. |
 | `/gh44-implement [ticket] [--worktree [name]] [--here]` | You type | Hands the plan to the background implementer (or builds here with `--here`), then verifies, reviews and reports. |
-| `/gh44-debug`                                  | Auto     | Diagnosis loop for hard bugs, slowdowns and Sentry issues.                                                                                                                                                      |
+| `/gh44-debug`                                  | Auto     | Runs Matt's `diagnosing-bugs` for hard bugs, slowdowns and Sentry issues; an obvious cause is fixed directly.                                                                                                                                                      |
 | `/gh44-code-review [pr] [--quick\|--split]`    | Auto     | Reviews a PR, branch or local changes on **Standards** (repo rules → file structure → my rules → my habits → smells → nits) and **Spec** (the ticket's criteria). Deep by default; `--quick` checks the diff only; `--split` runs 3 focused reviewers plus challengers for big PRs. Short lowercase comments. Someone else's PR: pending review or approve with comments. Yours: applies what you pick. |
 | `/gh44-resolve-conflicts <pr>`                 | You type | Merges the base in, shows the resolutions, pushes after you approve.                                                                                                                                            |
 | `/gh44-create-pr`                              | Auto     | Verifies, commits, pushes, opens the PR; Matt's `pr` writes the body.                                                                                                                                           |
@@ -107,7 +107,7 @@ In workflow order. _You type_ = only runs when you call it. _Auto_ = Claude also
 
 ### Matt Pocock's
 
-Installed unchanged from [`upstream-skills.txt`](upstream-skills.txt). Update with `npx skills update -g`.
+Installed unchanged from [`upstream-skills.txt`](upstream-skills.txt) and updated every week by a hook, which overwrites local edits: changes go in a `gh44-*` wrapper. Update right away with `hooks/update-upstream.sh --now`.
 
 | Skill                | Used by                                                               |
 | -------------------- | --------------------------------------------------------------------- |
@@ -118,6 +118,7 @@ Installed unchanged from [`upstream-skills.txt`](upstream-skills.txt). Update wi
 | `pr`                 | `/gh44-create-pr`, and Claude whenever it writes a PR body            |
 | `writing-for-agents` | Claude, when writing skills, rules or a `CLAUDE.md`                   |
 | `prototype` | `/gh44-prototype`, and Claude when you ask to try out a UI or a state model |
+| `diagnosing-bugs` | `/gh44-debug` |
 
 <br>
 
@@ -188,6 +189,7 @@ Each runs in its own context and returns only a result. The long ones run in the
 | When            | Hook                                     | Does                                                                                                                     |
 | --------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Session start   | `budget-check.sh`                        | Warns when rules pass 160 lines or the inbox fills up                                                                    |
+| Session start   | `update-upstream.sh`                     | Once a week, updates the upstream skills in the background; the next session reports what changed, with a diff             |
 | Every prompt    | `capture-corrections.sh`, `mark-turn.sh` | Saves short corrections to the inbox; marks the turn start                                                               |
 | After a TS edit | `check-code.sh`                          | Fixes what ESLint can, quietly                                                                                           |
 | Herdr change    | `herdr-sync.sh`                          | Once per turn, when a Herdr setup file changed: record it in `gh44-omnia`                                               |
@@ -234,7 +236,7 @@ gh44/uninstall.sh                # remove links, hooks and upstream skills, keep
 gh44/uninstall.sh --remove-repo  # also delete the repo
 ```
 
-`install.sh` installs `jq` and the lint packages, links `CLAUDE.md`, `rules/` (as `~/.claude/rules/gh44`, so other tools' rules stay out of the brain), skills (flat, out of their group folders) and agents into `~/.claude`, installs the skills in `upstream-skills.txt`, and registers the 6 hooks. It stops before changing anything when a real file is in the way, and backs up `settings.json`.
+`install.sh` installs `jq` and the lint packages, links `CLAUDE.md`, `rules/` (as `~/.claude/rules/gh44`, so other tools' rules stay out of the brain), skills (flat, out of their group folders) and agents into `~/.claude`, installs the skills in `upstream-skills.txt`, and registers the 7 hooks. It stops before changing anything when a real file is in the way, and backs up `settings.json`.
 
 `uninstall.sh` removes only what gh44-brain added: an Impeccable you installed yourself stays, and so does its engine folder `~/.impeccable`. `--remove-repo` refuses when something would be lost: uncommitted changes, unpushed commits or inbox items.
 
