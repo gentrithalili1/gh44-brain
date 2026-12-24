@@ -16,9 +16,9 @@ For someone else's PR the user already reviewed. Runs in this session.
 
 | # |   | Where | Their reply | Reply |
 |---|---|---|---|---|
-| 1 | ✅ | `File.tsx:42` | done, switched to `useJob` | nice, thanks! [abc1234](…) |
+| 1 | ✅ | `File.tsx:42` | done, switched to `useProfile` | nice, thanks! [abc1234](…) |
 | 2 | ↩️ | `useThing.ts:12` | it's needed for the modal | modal already gets it via props no? |
-| 3 | 🔔 | `JobCard.tsx:8` | (no reply) | this one still open? |
+| 3 | 🔔 | `ProfileCard.tsx:8` | (no reply) | this one still open? |
 ```
 
 Numbers run on into the review of new commits that follows, so one question covers both.

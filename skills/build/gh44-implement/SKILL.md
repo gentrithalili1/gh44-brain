@@ -39,7 +39,7 @@ Done when the implementer reports done, or every slice is green here.
 
 ## 3. Verify and review
 
-Run two agents in parallel: `gh44-verifier`, and `gh44-reviewer` on the local changes with the plan's acceptance criteria. Then, in one round, fix every failure the change caused and apply the review comments that have one clear fix. Run `gh44-verifier` again until it returns `PASS`. Keep the judgement calls for the user, numbered.
+In parallel, run `gh44-verifier` and a review of the local changes: steps 2-4 of "Review" in `~/.claude/skills/gh44-code-review/SKILL.md`, with the plan's acceptance criteria as the spec. Its Finish step is replaced by this: in one round, fix every failure the change caused and apply the review comments that have one clear fix. Run `gh44-verifier` again until it returns `PASS`. Keep the judgement calls and side notes for the user, numbered.
 
 ## 4. Report
 
