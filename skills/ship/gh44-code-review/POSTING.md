@@ -1,6 +1,6 @@
 # Posting to GitHub
 
-The user approves what goes to GitHub: post only what the user picks. Show the user the full review first, then ask with the question tool, with the full review in each option's `preview` too, so the user sees it while the user picks. Notes on the user's pick edit the set before posting: `skip 2, 4`, `only 1, 3`, `3: <new text>`.
+The user approves what goes to GitHub: post only what the user picks. Show the user the full review first, then ask with the question tool, with the full review in each option's `preview` too, so the user sees it while the user picks. Notes on the user's pick edit the set before posting: `skip 2, 4`, `only 1, 3`, `3: <new text>`, `add E1`. Side notes stay out unless the user names them.
 
 At least one comment:
 
