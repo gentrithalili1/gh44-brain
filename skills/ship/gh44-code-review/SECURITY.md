@@ -1,6 +1,6 @@
 # Security
 
-Find what this change lets someone do, see or take that they should not. It runs only when the diff matches the security triggers in `SKILL.md`.
+Find what this change lets someone do, see or take that they should not.
 
 ## 1. Follow the untrusted values
 

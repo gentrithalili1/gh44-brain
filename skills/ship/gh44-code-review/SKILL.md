@@ -1,7 +1,7 @@
 ---
 name: gh44-code-review
 description: "Review a PR, a branch or local changes for bugs, regressions, accessibility and security issues, then the ticket, the repo's standards and the user's. Use when the user runs /gh44-code-review, or asks to review code."
-argument-hint: "[PR | ref] [--ui]"
+argument-hint: "[PR | ref] [--security] [--ui]"
 ---
 
 # gh44 code review
@@ -9,7 +9,7 @@ argument-hint: "[PR | ref] [--ui]"
 Find the issues that matter: what the change breaks first, then how it is written.
 
 - [`BUGS.md`](BUGS.md): bugs, broken flows, regressions, accessibility, broken styling.
-- [`SECURITY.md`](SECURITY.md): what the change lets someone abuse. **Security triggers**, only when the diff touches one: login or permissions, payments, user data, user input reaching HTML, SQL, a shell, a URL or a file, uploads, secrets or config, dependencies. In doubt, run it.
+- [`SECURITY.md`](SECURITY.md): what the change lets someone abuse. Runs with `--security` or when the user asks for it in words ("check security too"). Without that, it runs only on a **security trigger**: the diff changes how login, sessions, permissions, passwords, secrets, tokens, payments or uploads work. Code that only sits near one, such as a component showing the logged-in user's name, is not a trigger.
 - [`BROWSER.md`](BROWSER.md): UX and UI in the running app, only with `--ui` or when the user asks for it in words ("check the UI too"). Otherwise leave it unread.
 - [`STANDARDS.md`](STANDARDS.md): the ticket, the repo's standards, the user's standards as backup, nits.
 
@@ -31,7 +31,7 @@ Read the changed files around each hunk before commenting.
 Unless you are a reviewer agent:
 
 1. **Find the spec**, first match wins: the approved plan's acceptance criteria in this session; a spec path the user passed; the ticket linked in the PR body or named in the branch or commit messages (`ABC-123`, `#123`), read-only from Linear or GitHub; a file under `docs/` or `specs/` that matches the branch or feature. Nothing found: ask the user once where it is; if there is none, review without it.
-2. **Dispatch** two `gh44-code-reviewer` agents in parallel, one for `BUGS.md` and one for `STANDARDS.md`, plus `gh44-security-reviewer` when the diff matches the security triggers, each with the input, the base and head commits, and the spec. With `--ui`, also do what `BROWSER.md` says.
+2. **Dispatch** two `gh44-code-reviewer` agents in parallel, one for `BUGS.md` and one for `STANDARDS.md`, plus `gh44-security-reviewer` with `--security` or on a security trigger, each with the input, the base and head commits, and the spec. With `--ui`, also do what `BROWSER.md` says.
 3. **Challenge**: when there are 🔴 or 🟡 bugs or security findings, dispatch one fresh `gh44-code-reviewer` in challenge mode with all of them, and apply its verdicts.
 4. **Merge** into one review in the Output format: dedupe by `path:line` and issue (a bug that also breaks the ticket stays under Bugs, one that someone can abuse goes under Security), renumber, and show every finding. For a PR, read `headRefOid` again: when it moved, check each item against the new head, drop the fixed ones and say which commit was reviewed. Show it to the user, then Finish.
 
@@ -112,9 +112,9 @@ A legend line, then one table per section, `### Bugs`, `### Security`, `### Tick
 - **Trigger → result**, **Abuse** and **Source:** short, for the user only; they never go into a posted comment.
 - **Side notes:** from the bars in `BUGS.md` and `SECURITY.md`. Posted or applied only when the user names them (`E1`).
 - **Details:** one line per item with the repo-relative `path:line` (clickable) and any `also at` paths; a code sketch goes in a fenced block under its line.
-- A section with nothing to report says so in one line instead of a table. Security not run: "skipped, nothing security related in the diff".
+- A section with nothing to report says so in one line instead of a table. Security not run: "not run, no security trigger in the diff".
 
-After a `---` line, end with a bold one-line verdict in the user's style: "lgtm 👍🏼", "clean job 🔥", or "few non-blocking comments, otherwise lgtm!". Without `--ui`, when the diff changes something a user sees, add one last line: "UX and UI not run, add `--ui` to include them".
+After a `---` line, end with a bold one-line verdict in the user's style: "lgtm 👍🏼", "clean job 🔥", or "few non-blocking comments, otherwise lgtm!". Without `--ui`, when the diff changes something a user sees, add one last line: "UX and UI not run, add `--ui` to include them". When security did not run and the diff touches user input reaching HTML, SQL, a shell, a URL or a file, personal data, config or dependencies, add: "security not run, add `--security` to include it".
 
 ## Finish
 
