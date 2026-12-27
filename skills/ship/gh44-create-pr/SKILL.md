@@ -1,6 +1,6 @@
 ---
 name: gh44-create-pr
-description: "Ship finished work as a pull request: verify, commit, push and open it. Use when the user runs /gh44-create-pr or asks to open or create a PR."
+description: "Ship finished work as a pull request: verify, commit, push and open it. Use when the user runs /gh44-create-pr, or asks to open or create a PR and the repository or its team has no PR skill."
 ---
 
 # Create PR

@@ -10,7 +10,7 @@ Clone it once and every Claude Code session, in any repository, works the same; 
 git clone git@github.com:gentrithalili1/gh44-brain.git && gh44-brain/install.sh
 ```
 
-> The repository's own `CLAUDE.md` / `AGENTS.md` always wins on code conventions. gh44-brain fills the gaps.
+> On a conflict, the repository's own `CLAUDE.md` / `AGENTS.md`, rules and skills win. gh44-brain fills the gaps.
 
 **Use it yourself:** clone it and run `install.sh`. It asks which optional parts you want, who you are, and where learned rules go: your own fork, which it creates, or only this machine. A `CLAUDE.md` you already have stays as it is. The skills, agents and hooks work for anyone; the rules in `rules/` are Gentrit's, a starting point to keep, edit or delete. `/gh44-learn` commits there, so the brain adapts to you over time. Clear `log.md` to start your own history.
 
