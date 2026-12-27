@@ -1,6 +1,6 @@
 ---
 name: gh44-code-review
-description: "Review a PR, a branch or local changes for bugs, regressions, accessibility and security issues, then the ticket, the repo's standards and the user's. Use when the user runs /gh44-code-review, or asks to review code."
+description: "Review a PR, a branch or local changes for bugs, regressions, accessibility and security issues, then the ticket, the repo's standards and the user's. Use when the user runs /gh44-code-review, or asks to review code and the repository or its team has no review skill."
 argument-hint: "[PR | ref] [--security] [--ui]"
 ---
 

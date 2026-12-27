@@ -18,10 +18,10 @@ Corrections collect in `inbox.md` during work; `/gh44-learn review` turns them i
 One run over three sources, one table, the user's picks.
 
 1. **Inbox.** Every item below `<!-- items below -->` in `inbox.md`: corrections the hook or Claude saved, plus notes and links the user pasted. Read links with the right tool: Artifact `read` for claude.ai artifacts, WebFetch for other URLs. An item that is no lasting rule (venting, a one-off task note) is a **drop** row.
-2. **Lint sweep.** Every rule a linter could check, so coding and review stay deterministic. Sources: every line of `rules/*.md`, the checklist in `skills/ship/gh44-code-review/SKILL.md`, `log.md`, and the user's review comments on PRs updated in the last 30 days (`gh search prs --reviewed-by=@me --updated=">=<date 30 days ago>"`). Pick each lint rule as route 2 says.
+2. **Lint sweep.** Every rule a linter could check, so coding and review stay deterministic. Sources: every line of `rules/*.md`, the checks in `BUGS.md`, `SECURITY.md` and `STANDARDS.md` in `skills/ship/gh44-code-review/`, `log.md`, and the user's review comments on PRs updated in the last 30 days (`gh search prs --reviewed-by=@me --updated=">=<date 30 days ago>"`). Pick each lint rule as route 2 says.
 3. **Cleanup.** `CLAUDE.md`, every `rules/*.md` and every `skills/*/*/SKILL.md`: duplicates to merge, contradictions, stale or no-op rules, "never" rules to rewrite as the behaviour to follow (keep "never" only for a hard guardrail, paired with the positive target). When `CLAUDE.md` plus the unscoped `rules/` files is over 160 lines after the lint rows, move the most topic-specific rules into skills.
 
-Done when every inbox item, every rules line and every review-checklist line has been checked. Route each finding through "Route each lesson" below, then show one table, most valuable first, at most 10 rows per round:
+Done when every inbox item, every rules line and every check in those three review files has been checked. Route each finding through "Route each lesson" below, then show one table, most valuable first, at most 10 rows per round:
 
 ```md
 add · new rule · lint · becomes a lint rule, rule text deleted · merge · remove · move · to a skill · drop · inbox item, no rule
@@ -45,7 +45,7 @@ Look back over this session, or the one the user names (search the session logs 
 
 - **Navigation**: a file or fact that took long to find → a pointer in the right `CLAUDE.md`/`AGENTS.md` or skill.
 - **Missed check**: a mistake lint, types or a test could have caught → route 2. Read the repo's own check scripts and CI first: an existing check that is unwired or broken is the finding.
-- **Missed review**: a mistake `gh44-code-review` should have flagged → a line in its checklist, or route 2 when it is mechanical.
+- **Missed review**: a mistake `gh44-code-review` should have flagged → a line in its `BUGS.md`, `SECURITY.md` or `STANDARDS.md`, or route 2 when it is mechanical.
 - **Tool economy**: an expensive or repeated tool call → a cheaper command, script or hook.
 - **Information access**: something Claude could not see (dev server logs, a service) → a way to reach it.
 - **No-op**: a rule or skill line that changed nothing this session → remove it.
