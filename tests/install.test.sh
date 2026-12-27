@@ -75,20 +75,31 @@ grep -lF impeccable "$HOME"/.claude/settings.json.bak.* > /dev/null && fail "set
 [ "$(wc -l < "$HOME/npx.log")" -eq "$(grep -cv '^#' "$BRAIN/upstream-skills.txt")" ] || fail "installed upstream skills again: $(cat "$HOME/npx.log")"
 jq -e '[.hooks.SessionStart, .hooks.UserPromptSubmit, .hooks.PreToolUse, .hooks.PostToolUse, .hooks.Stop | length] == [3, 2, 0, 1, 2]' "$HOME/.claude/settings.json" > /dev/null || fail "hook duplicated"
 
-# Skills impeccable replaced are removed, a copy from another repository stays
+# Permission rules: added once, next to the user's own; a retired one is dropped
 (
   export HOME="$(mktemp -d)"
-  mkdir -p "$HOME/.agents" "$HOME/.claude/skills/animate" "$HOME/.claude/skills/break-ui"
-  echo '{"version":3,"skills":{"animate":{"source":"emilkowalski/skills"},"break-ui":{"source":"someone/else"}}}' > "$HOME/.agents/.skill-lock.json"
+  mkdir -p "$HOME/.claude"
+  echo '{"permissions":{"allow":["Bash(ls)"],"deny":["Bash(mine)","Bash(git clean *)"]}}' > "$HOME/.claude/settings.json"
+  "$BRAIN/install.sh" > /dev/null
+  jq -e '.permissions.allow == ["Bash(ls)"] and .permissions.ask == ["Bash(gh pr merge *)"] and .permissions.deny[0] == "Bash(mine)"
+    and (.permissions.deny | index("Bash(git reset *--hard*)") != null and length == (unique | length))' "$HOME/.claude/settings.json" > /dev/null \
+    || fail "permission rules wrong: $(jq -c .permissions "$HOME/.claude/settings.json")"
+  "$BRAIN/install.sh" | grep -q "Up to date" || fail "permission rules added twice"
+  jq '.permissions.deny += ["Bash(retired)"]' "$HOME/.claude/settings.json" > "$HOME/s.json" && mv "$HOME/s.json" "$HOME/.claude/settings.json"
+  echo "deny Bash(retired)" >> "$HOME/.claude/.gh44-brain-permissions"
+  "$BRAIN/install.sh" > /dev/null
+  jq -e '.permissions.deny | index("Bash(retired)") == null and index("Bash(mine)") != null' "$HOME/.claude/settings.json" > /dev/null || fail "retired deny rule left"
+  "$BRAIN/uninstall.sh" > /dev/null
+  jq -e '.permissions == {"allow":["Bash(ls)"],"deny":["Bash(mine)","Bash(git clean *)"]}' "$HOME/.claude/settings.json" > /dev/null \
+    || fail "uninstall changed the user's rules: $(jq -c .permissions "$HOME/.claude/settings.json")"
+)
+
+# A failed impeccable install is not recorded as ours
+(
+  export HOME="$(mktemp -d)"
   touch "$HOME/impeccable-fails"
   "$BRAIN/install.sh" > /dev/null 2>&1
-  [ -d "$HOME/.claude/skills/animate" ] || fail "retired skill removed without its replacement"
   [ ! -e "$HOME/.claude/.gh44-brain-cli-skills" ] || fail "failed impeccable install recorded"
-  rm "$HOME/impeccable-fails"
-  "$BRAIN/install.sh" > /dev/null
-  [ ! -e "$HOME/.claude/skills/animate" ] || fail "retired skill left"
-  jq -e '.skills | has("animate") | not' "$HOME/.agents/.skill-lock.json" > /dev/null || fail "retired skill left in the lock file"
-  [ -d "$HOME/.claude/skills/break-ui" ] || fail "removed a skill from another repository"
 )
 
 # A retired hook is dropped from settings

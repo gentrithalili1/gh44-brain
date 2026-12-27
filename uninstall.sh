@@ -7,7 +7,7 @@ BRAIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$BRAIN/lib/setup.sh"
 REMOVE_REPO_FLAG="--remove-repo"
 INBOX_MARKER="<!-- items below -->"
-STEPS=4
+STEPS=5
 changes=0
 
 case "${1:-}" in
@@ -106,7 +106,19 @@ fi
 changes=$((changes + removed))
 ok "$removed removed"
 
-step 3 Upstream
+step 3 Guards
+unguarded=0
+if [ -f "$PERMISSIONS_ADDED" ]; then
+  while IFS= read -r rule; do
+    remove_permission "$rule"
+    unguarded=$((unguarded + 1))
+  done < "$PERMISSIONS_ADDED"
+  rm "$PERMISSIONS_ADDED"
+fi
+changes=$((changes + unguarded))
+ok "$unguarded removed"
+
+step 4 Upstream
 dropped=0
 if [ -f "$UPSTREAM" ]; then
   while read -r repo skill _; do
@@ -127,7 +139,7 @@ rm -f "$CLAUDE_DIR"/.gh44-upstream.*
 changes=$((changes + dropped))
 ok "$dropped removed"
 
-step 4 Repo
+step 5 Repo
 if [ "$remove_repo" = true ]; then
   rm -rf "$BRAIN"
   ok "deleted $BRAIN"

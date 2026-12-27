@@ -1,3 +1,8 @@
+---
+paths:
+  - "**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"
+---
+
 # Code
 
 - Make types and lint pass by fixing the code: narrow `unknown` where `any` tempts, use `as const` as the only assertion, keep every lint rule on.

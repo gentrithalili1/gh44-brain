@@ -11,7 +11,7 @@ Synthesize what is already settled: the conversation, the ticket and the code. C
 
 ## 1. Gather
 
-If a ticket is passed and not yet in context, read it (read-only on Linear and Sentry). Explore the code the change touches.
+If a ticket is passed and not yet in context, read it (read-only on Linear and Sentry). Explore the code the change touches. Read `~/.claude/rules/gh44/structure.md`: it loads by itself only once a code file is read.
 
 Ask the open questions the ticket and conversation leave in chat, in rounds, the `grilling` way: numbered, each with your recommended answer, worded so "yes" accepts it. Repeat until none is left.
 

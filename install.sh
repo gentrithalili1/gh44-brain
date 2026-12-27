@@ -10,14 +10,7 @@ BRAIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$BRAIN/lib/setup.sh"
 SKILLS_CLI="skills@1.7.2"
 IMPECCABLE_CLI="impeccable@4.13.20"
-RETIRED_UPSTREAM=(
-  "emilkowalski/skills animate"
-  "emilkowalski/skills review-animations"
-  "emilkowalski/skills break-ui"
-  "emilkowalski/skills apple-design"
-  "anthropics/skills frontend-design"
-)
-STEPS=6
+STEPS=7
 changes=0
 
 usage() { echo "usage: install.sh [--yes | --reconfigure | --check]" >&2; exit 1; }
@@ -619,15 +612,6 @@ else
   fi
   printf '%s' "$errors" >&2
 fi
-# Retired upstream skills: impeccable replaces them. Only copies the lock file records from that repository are removed.
-if [ -e "$CLAUDE_DIR/skills/impeccable" ] && [ -f "$SKILL_LOCK" ]; then
-  for entry in "${RETIRED_UPSTREAM[@]}"; do
-    read -r repo skill <<< "$entry"
-    remove_upstream "$repo" "$skill" || continue
-    changes=$((changes + 1))
-  done
-fi
-
 changes=$((changes + $("$BRAIN/hooks/update-upstream.sh" --apply-manual)))
 
 step 5 Hooks
@@ -681,7 +665,30 @@ done
 changes=$((changes + added))
 ok "$hook_count hooks$(changed "$added")"
 
-step 6 Check
+step 6 Guards
+guarded=0
+# Rules an earlier version added and this one no longer has.
+if [ -f "$PERMISSIONS_ADDED" ]; then
+  while IFS= read -r rule; do
+    printf '%s\n' "${PERMISSIONS[@]}" | grep -Fxq -- "$rule" && continue
+    remove_permission "$rule"
+    guarded=$((guarded + 1))
+  done < "$PERMISSIONS_ADDED"
+  kept="$(printf '%s\n' "${PERMISSIONS[@]}" | grep -Fx -f "$PERMISSIONS_ADDED" || true)"
+  printf '%s\n' "$kept" | sed '/^$/d' > "$PERMISSIONS_ADDED"
+fi
+for rule in "${PERMISSIONS[@]}"; do
+  has_permission "$rule" && continue
+  backup_settings
+  updated="$(jq --arg list "${rule%% *}" --arg rule "${rule#* }" '.permissions[$list] = (.permissions[$list] // []) + [$rule]' "$SETTINGS")"
+  printf '%s\n' "$updated" > "$SETTINGS"
+  grep -Fxq -- "$rule" "$PERMISSIONS_ADDED" 2> /dev/null || printf '%s\n' "$rule" >> "$PERMISSIONS_ADDED"
+  guarded=$((guarded + 1))
+done
+changes=$((changes + guarded))
+ok "${#PERMISSIONS[@]} permission rules$(changed "$guarded")"
+
+step 7 Check
 printf '\n'
 healthy=true
 "$BRAIN/lib/check.sh" || healthy=false
