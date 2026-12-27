@@ -1,6 +1,6 @@
 ---
 name: gh44-security-reviewer
-description: Reads a change in a fresh context for what it lets someone abuse. Dispatched by the /gh44-code-review skill and /gh44-implement when the diff touches login, payments, user data, input, config or dependencies.
+description: Reads a change in a fresh context for what it lets someone abuse. Dispatched by the /gh44-code-review skill and /gh44-implement with `--security`, or when the diff changes how login, sessions, permissions, passwords, secrets, tokens, payments or uploads work.
 tools: Read, Grep, Glob, Bash
 ---
 
