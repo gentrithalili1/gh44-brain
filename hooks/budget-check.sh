@@ -10,12 +10,15 @@ inbox_limit=10
 core=()
 [ -f "$file" ] && core+=("$file")
 for rule in "$rules"/*.md; do
-  [ -f "$rule" ] && core+=("$rule")
+  [ -f "$rule" ] || continue
+  # A rule scoped with `paths:` frontmatter loads only next to matching files.
+  awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } /^paths:/ { scoped = 1; exit } END { exit !scoped }' "$rule" && continue
+  core+=("$rule")
 done
 if [ "${#core[@]}" -gt 0 ]; then
   lines="$(awk 'END { print NR }' "${core[@]}")"
   if [ "$lines" -gt "$limit" ]; then
-    echo "gh44: the rules loaded in every session (CLAUDE.md plus rules/) are $lines lines, over the $limit-line budget; each line costs tokens on every turn. Suggest /gh44-learn review to the user: it moves what lint can check into lint rules and trims the rest."
+    echo "gh44: the rules loaded in every session (CLAUDE.md plus the unscoped files in rules/) are $lines lines, over the $limit-line budget; each line costs tokens on every turn. Suggest /gh44-learn review to the user: it moves what lint can check into lint rules and trims the rest."
   fi
 fi
 

@@ -60,6 +60,12 @@ for hook in "${HOOKS[@]}"; do
 done
 result "hooks registered and runnable" "$bad" "Run install.sh"
 
+bad=""
+for rule in "${PERMISSIONS[@]}"; do
+  has_permission "$rule" || bad="$bad $rule"
+done
+result "permission rules in settings.json" "$bad" "Run install.sh"
+
 if [ -f "$BRAIN/lint/package.json" ] && is_on lint; then
   bad=" ESLint does not run"
   sample="$(mktemp -d)"

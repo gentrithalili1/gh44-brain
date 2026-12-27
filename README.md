@@ -34,7 +34,7 @@ flowchart LR
 
 | Part                                                | Lives in                             | Loaded                          |
 | --------------------------------------------------- | ------------------------------------ | ------------------------------- |
-| 🧭 **Rules**: how I work and how I write code       | `rules/`                             | Every session (under 160 lines) |
+| 🧭 **Rules**: how I work and how I write code       | `rules/`                             | Every session (under 160 lines); code rules only next to JS/TS files |
 | 🧰 **Skills**: the workflow steps                   | `skills/` + [Matt's skills](#skills) | When used                       |
 | 🤖 **Agents**: build, research, review and verify in the background | `agents/`              | When used                       |
 | 🔍 **Lint + hooks**: conventions as ESLint rules | `lint/`, `hooks/`                    | Free, no tokens                 |
@@ -76,7 +76,7 @@ flowchart LR
 - **Clear ticket**: start at `/gh44-plan <ticket>`. It asks its open questions itself, in numbered rounds like `grilling`.
 - **Clarify, plan and implement run in one session**, so each builds on the last. Clarify decides _what_, plan decides _how_.
 - **Research runs in the background too**: ask Claude to search or find the latest on something, and `gh44-researcher` answers from primary sources with links while you keep talking.
-- **Your rules apply without being asked**: they load in every session, the plan places files by `structure.md`, and lint and the verifier check the result.
+- **Your rules apply without being asked**: they load by themselves, the plan places files by `structure.md`, and lint and the verifier check the result.
 
 <br>
 <br>
@@ -173,7 +173,9 @@ Each runs in its own context and returns only a result. The long ones run in the
 
 ### Rules
 
-[`rules/`](rules/) load in every session: [`communication`](rules/communication.md), [`workflow`](rules/workflow.md), [`code`](rules/code.md), [`structure`](rules/structure.md), [`precedence`](rules/precedence.md) and [`learning`](rules/learning.md).
+[`rules/`](rules/) load in every session: [`communication`](rules/communication.md), [`workflow`](rules/workflow.md), [`precedence`](rules/precedence.md) and [`learning`](rules/learning.md).
+
+[`code`](rules/code.md) and [`structure`](rules/structure.md) have `paths:` frontmatter, so they load only once Claude reads or writes a JS or TS file. `/gh44-plan` and `gh44-implementer` read them up front, because a new file would otherwise be written before they load.
 
 <br>
 
@@ -199,13 +201,27 @@ Each runs in its own context and returns only a result. The long ones run in the
 
 | When            | Hook                                     | Does                                                                                                                     |
 | --------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Session start   | `budget-check.sh`                        | Suggests `/gh44-learn review` when rules pass 160 lines or the inbox holds 10 items                                             |
+| Session start   | `budget-check.sh`                        | Suggests `/gh44-learn review` when the always-loaded rules pass 160 lines or the inbox holds 10 items                                             |
 | Session start   | `update-upstream.sh`                     | Once a week, updates the upstream skills in the background; the next session reports what changed, with a diff             |
 | Every prompt    | `capture-corrections.sh`, `mark-turn.sh` | Saves short corrections to the inbox for `/gh44-learn review`; marks the turn start                                                               |
 | After a TS edit | `check-code.sh`                          | Fixes what ESLint can, quietly                                                                                           |
 | End of turn     | `check-changed.sh`                       | Reports what is left in the TS files changed this turn                                                                   |
 | Implementer done| `report-changed.sh`                      | `gh44-implementer` runs it before reporting: what is left in the changed lines of uncommitted TS files                   |
 | New worktree    | `prepare-worktree.sh`                    | Branch from `main`, copies `.env*` files, installs deps. Used by `--worktree`, `/gh44-resolve-conflicts` and your editor |
+
+<br>
+
+### Permission rules
+
+`install.sh` adds these to `permissions` in `~/.claude/settings.json`, so they hold in every repository. The list is `PERMISSIONS` in [`lib/setup.sh`](lib/setup.sh).
+
+| Rule | What | Why |
+| --- | --- | --- |
+| Blocked | `git reset --hard`, `git clean`, `git restore`, `git checkout .` and `-- <file>`, `git stash drop` and `clear` | `/gh44-implement` leaves work uncommitted, and git cannot bring it back |
+| Asks you first | `gh pr merge` | Merging stays with you |
+| Blocked | Reading `.env` and `.env.local` | Secrets stay out of the chat |
+
+They match the command text, so they stop accidents, not every way to do the same thing. Run a blocked command yourself with `! <command>`. `git restore --staged` is blocked too; `git reset <file>` unstages instead.
 
 <br>
 
@@ -225,7 +241,7 @@ A repo's git-excluded `.worktree-setup.sh` replaces the default setup.
 
 Corrections collect in an inbox while you work. One command turns them into rules, and rules a linter can check into lint rules.
 
-**Budget.** `CLAUDE.md` plus `rules/` load into every session, so every line costs tokens on every turn and thins attention on the rest. They stay at 160 lines or fewer. Lint rules cost no tokens, so moving a rule into lint frees budget.
+**Budget.** `CLAUDE.md` plus the `rules/` files without `paths:` load into every session, so every line costs tokens on every turn and thins attention on the rest. They stay at 160 lines or fewer. Lint rules cost no tokens, so moving a rule into lint frees budget.
 
 | When | What happens |
 | --- | --- |
@@ -254,7 +270,7 @@ gh44/uninstall.sh                # remove links, hooks and upstream skills, keep
 gh44/uninstall.sh --remove-repo  # also delete the repo
 ```
 
-`install.sh` installs `jq` and the lint packages, links `CLAUDE.md`, `rules/` (as `~/.claude/rules/gh44`, so other tools' rules stay out of the brain), skills (flat, out of their group folders) and agents into `~/.claude`, installs the skills in `upstream-skills.txt`, registers the hooks, and ends with the same checks as `--check`. It keeps your own `CLAUDE.md`, stops before linking anything when another real file is in the way, and backs up `settings.json`.
+`install.sh` installs `jq` and the lint packages, links `CLAUDE.md`, `rules/` (as `~/.claude/rules/gh44`, so other tools' rules stay out of the brain), skills (flat, out of their group folders) and agents into `~/.claude`, installs the skills in `upstream-skills.txt`, registers the hooks, adds the [permission rules](#permission-rules), and ends with the same checks as `--check`. It keeps your own `CLAUDE.md`, stops before linking anything when another real file is in the way, and backs up `settings.json`.
 
 | Optional part | Without it |
 | --- | --- |
@@ -265,7 +281,7 @@ gh44/uninstall.sh --remove-repo  # also delete the repo
 
 Answers are saved in `~/.claude/.gh44-brain.json`. A later run asks only when something new was added, and the weekly update leaves parts that are off alone. To make another upstream skill optional, add `optional <description>` to its line in `upstream-skills.txt`.
 
-`uninstall.sh` removes only what gh44-brain added: an Impeccable you installed yourself stays, and so does its engine folder `~/.impeccable`. `--remove-repo` refuses when something would be lost: uncommitted changes, unpushed commits or inbox items.
+`uninstall.sh` removes only what gh44-brain added: permission rules you wrote stay, an Impeccable you installed yourself stays, and so does its engine folder `~/.impeccable`. `--remove-repo` refuses when something would be lost: uncommitted changes, unpushed commits or inbox items.
 
 ```text
 gh44/

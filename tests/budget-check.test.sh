@@ -35,4 +35,10 @@ seq 50 > "$core/rules/a.md"
 seq 11 > "$core/rules/b.md"
 "$HOOK" "$core/CLAUDE.md" "$core/rules" | grep -q "161 lines" || fail "CLAUDE.md plus rules over 160 should warn"
 
+# Rules scoped to paths load on demand, so they do not count; other frontmatter does
+{ printf -- '---\npaths:\n  - "**/*.ts"\n---\n'; seq 100; } > "$core/rules/b.md"
+[ -z "$("$HOOK" "$core/CLAUDE.md" "$core/rules")" ] || fail "path-scoped rules should not count"
+{ printf -- '---\nname: b\n---\npaths: text\n'; seq 100; } > "$core/rules/b.md"
+"$HOOK" "$core/CLAUDE.md" "$core/rules" | grep -q "254 lines" || fail "a rule without paths frontmatter should count"
+
 echo "PASS budget-check"

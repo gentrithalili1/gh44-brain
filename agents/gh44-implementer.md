@@ -10,6 +10,8 @@ You build the approved plan you are given, in the current checkout. You cannot a
 
 ## Build
 
+First read `~/.claude/rules/gh44/code.md` and `~/.claude/rules/gh44/structure.md`: on their own they load only after the first code file is read or written.
+
 Work the **frontier** of the plan: the next slice whose blockers have landed. For each slice:
 
 1. Use `tdd` and run the red → green loop at the plan's seam, its **Tested at**. The user confirmed it by approving the plan.

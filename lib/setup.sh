@@ -16,6 +16,32 @@ HOOKS=(
   "PostToolUse check-code.sh Edit|Write|MultiEdit lint"
   "Stop check-changed.sh - lint"
 )
+# "<deny|ask> <rule>" for settings.json: deny what loses uncommitted work or reads secrets, ask before a merge.
+# They match the command text, so they stop accidents, not every way to do the same thing.
+PERMISSIONS=(
+  "deny Bash(git reset *--hard*)"
+  "deny Bash(git -C * reset *--hard*)"
+  "deny Bash(git clean *)"
+  "deny Bash(git -C * clean *)"
+  "deny Bash(git checkout .)"
+  "deny Bash(git checkout -- *)"
+  "deny Bash(git checkout * -- *)"
+  "deny Bash(git -C * checkout .)"
+  "deny Bash(git -C * checkout -- *)"
+  "deny Bash(git restore *)"
+  "deny Bash(git -C * restore *)"
+  "deny Bash(git stash drop*)"
+  "deny Bash(git stash clear*)"
+  "ask Bash(gh pr merge *)"
+  "deny Read(**/.env)"
+  "deny Read(**/.env.local)"
+)
+# Lists the permission rules install.sh added, so rules the user wrote are left alone.
+PERMISSIONS_ADDED="$CLAUDE_DIR/.gh44-brain-permissions"
+# has_permission "<deny|ask> <rule>"
+has_permission() {
+  jq -e --arg list "${1%% *}" --arg rule "${1#* }" '.permissions[$list] // [] | index($rule) != null' "$SETTINGS" > /dev/null 2>&1
+}
 
 windows=false
 case "$(uname -s)" in
@@ -62,6 +88,18 @@ backup_settings() {
   [ "$settings_saved" = false ] && [ -f "$SETTINGS" ] || return 0
   cp "$SETTINGS" "$SETTINGS.bak.$(date +%Y%m%d%H%M%S)"
   settings_saved=true
+}
+
+# remove_permission "<deny|ask> <rule>"
+remove_permission() {
+  local updated
+  [ -f "$SETTINGS" ] && has_permission "$1" || return 0
+  backup_settings
+  updated="$(jq --arg list "${1%% *}" --arg rule "${1#* }" '
+    .permissions[$list] -= [$rule]
+    | if .permissions[$list] == [] then del(.permissions[$list]) else . end
+    | if .permissions == {} then del(.permissions) else . end' "$SETTINGS")"
+  printf '%s\n' "$updated" > "$SETTINGS"
 }
 
 # remove_upstream REPO SKILL: only when the lock file records it from that repository, so a copy from elsewhere stays.
