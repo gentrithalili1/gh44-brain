@@ -46,7 +46,9 @@ done
   [ "$(readlink "$HOME/.claude/rules/gh44")" = "$BRAIN/rules" ] || fail "old per-file links: brain rules not linked"
 )
 [ "$(readlink "$HOME/.claude/skills/gh44-debug")" = "$BRAIN/skills/build/gh44-debug" ] || fail "debug not linked"
-[ "$(readlink "$HOME/.claude/agents/gh44-reviewer.md")" = "$BRAIN/agents/gh44-reviewer.md" ] || fail "reviewer agent not linked"
+for reviewer in code security ux ui; do
+  [ "$(readlink "$HOME/.claude/agents/gh44-$reviewer-reviewer.md")" = "$BRAIN/agents/gh44-$reviewer-reviewer.md" ] || fail "$reviewer reviewer agent not linked"
+done
 jq -e --arg c "$BRAIN/hooks/budget-check.sh" --arg u "$BRAIN/hooks/update-upstream.sh" \
   '[.hooks.SessionStart[].hooks[].command] == ["plugin.sh", $c, $u]' "$HOME/.claude/settings.json" > /dev/null \
   || fail "hooks wrong: $(cat "$HOME/.claude/settings.json")"
@@ -161,6 +163,20 @@ rm -rf "$copy/skills/build/gh44-debug" "$copy/agents/gh44-verifier.md"
 "$copy/install.sh" > /dev/null
 [ ! -L "$HOME/.claude/skills/gh44-debug" ] || fail "dangling skill link left behind"
 [ ! -L "$HOME/.claude/agents/gh44-verifier.md" ] || fail "dangling agent link left behind"
+
+# The single reviewer of an older install is replaced by the four that took over
+rm "$copy"/agents/gh44-*-reviewer.md
+echo old > "$copy/agents/gh44-reviewer.md"
+"$copy/install.sh" > /dev/null
+[ -e "$HOME/.claude/agents/gh44-reviewer.md" ] && [ ! -L "$HOME/.claude/agents/gh44-ux-reviewer.md" ] || fail "older install not set up"
+rm "$copy/agents/gh44-reviewer.md"
+cp "$BRAIN"/agents/gh44-*-reviewer.md "$copy/agents/"
+"$copy/install.sh" > /dev/null
+[ ! -L "$HOME/.claude/agents/gh44-reviewer.md" ] || fail "old reviewer link left behind"
+for reviewer in code security ux ui; do
+  [ "$(readlink "$HOME/.claude/agents/gh44-$reviewer-reviewer.md")" = "$copy/agents/gh44-$reviewer-reviewer.md" ] || fail "$reviewer reviewer not linked over an older install"
+done
+
 ln -s /elsewhere/skill "$HOME/.claude/skills/foreign"
 "$copy/install.sh" > /dev/null
 [ -L "$HOME/.claude/skills/foreign" ] || fail "removed a link that is not ours"

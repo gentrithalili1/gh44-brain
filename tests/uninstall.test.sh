@@ -28,7 +28,9 @@ mkdir -p "$HOME/.claude/rules/other-tool" && echo kept > "$HOME/.claude/rules/ot
 [ ! -e "$HOME/.claude/rules/gh44" ] || fail "rules link left"
 [ "$(cat "$HOME/.claude/rules/other-tool/rule.md")" = kept ] || fail "removed a file that is not ours"
 [ ! -L "$HOME/.claude/skills/gh44-learn" ] || fail "skill link left"
-[ ! -L "$HOME/.claude/agents/gh44-reviewer.md" ] || fail "agent link left"
+for reviewer in code security ux ui; do
+  [ ! -L "$HOME/.claude/agents/gh44-$reviewer-reviewer.md" ] || fail "$reviewer reviewer link left"
+done
 [ -L "$HOME/.claude/skills/foreign" ] || fail "removed a link that is not ours"
 [ ! -e "$HOME/.claude/skills/grilling" ] && [ ! -e "$HOME/.claude/skills/handoff" ] || fail "upstream skill left"
 [ ! -e "$HOME/.claude/skills/impeccable" ] && [ ! -e "$HOME/.claude/agents/impeccable-documenter.md" ] || fail "impeccable left"

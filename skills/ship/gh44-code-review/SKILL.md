@@ -1,6 +1,7 @@
 ---
 name: gh44-code-review
-description: "Review a PR, a branch or local changes for bugs, regressions and accessibility issues, then the ticket, the repo's standards and the user's. Use when the user runs /gh44-code-review, or asks to review code."
+description: "Review a PR, a branch or local changes for bugs, regressions, accessibility and security issues, then the ticket, the repo's standards and the user's. Use when the user runs /gh44-code-review, or asks to review code."
+argument-hint: "[PR | ref] [--ui]"
 ---
 
 # gh44 code review
@@ -8,6 +9,8 @@ description: "Review a PR, a branch or local changes for bugs, regressions and a
 Find the issues that matter: what the change breaks first, then how it is written.
 
 - [`BUGS.md`](BUGS.md): bugs, broken flows, regressions, accessibility, broken styling.
+- [`SECURITY.md`](SECURITY.md): what the change lets someone abuse. **Security triggers**, only when the diff touches one: login or permissions, payments, user data, user input reaching HTML, SQL, a shell, a URL or a file, uploads, secrets or config, dependencies. In doubt, run it.
+- [`BROWSER.md`](BROWSER.md): UX and UI in the running app, only with `--ui` or when the user asks for it in words ("check the UI too"). Otherwise leave it unread.
 - [`STANDARDS.md`](STANDARDS.md): the ticket, the repo's standards, the user's standards as backup, nits.
 
 ## Input
@@ -25,20 +28,20 @@ Read the changed files around each hunk before commenting.
 
 ## Review
 
-Unless you are the `gh44-reviewer` agent:
+Unless you are a reviewer agent:
 
 1. **Find the spec**, first match wins: the approved plan's acceptance criteria in this session; a spec path the user passed; the ticket linked in the PR body or named in the branch or commit messages (`ABC-123`, `#123`), read-only from Linear or GitHub; a file under `docs/` or `specs/` that matches the branch or feature. Nothing found: ask the user once where it is; if there is none, review without it.
-2. **Dispatch** two `gh44-reviewer` agents in parallel, one for `BUGS.md` and one for `STANDARDS.md`, each with the input, the base and head commits, and the spec.
-3. **Challenge**: when there are 🔴 or 🟡 bugs, dispatch one fresh `gh44-reviewer` in challenge mode with all of them, and apply its verdicts.
-4. **Merge** into one review in the Output format: dedupe by `path:line` and issue (a bug that also breaks the ticket stays under Bugs), renumber, and show every finding. For a PR, read `headRefOid` again: when it moved, check each item against the new head, drop the fixed ones and say which commit was reviewed. Show it to the user, then Finish.
+2. **Dispatch** two `gh44-code-reviewer` agents in parallel, one for `BUGS.md` and one for `STANDARDS.md`, plus `gh44-security-reviewer` when the diff matches the security triggers, each with the input, the base and head commits, and the spec. With `--ui`, also do what `BROWSER.md` says.
+3. **Challenge**: when there are 🔴 or 🟡 bugs or security findings, dispatch one fresh `gh44-code-reviewer` in challenge mode with all of them, and apply its verdicts.
+4. **Merge** into one review in the Output format: dedupe by `path:line` and issue (a bug that also breaks the ticket stays under Bugs, one that someone can abuse goes under Security), renumber, and show every finding. For a PR, read `headRefOid` again: when it moved, check each item against the new head, drop the fixed ones and say which commit was reviewed. Show it to the user, then Finish.
 
 For a PR, also read the body, linked issues, screenshots and `gh pr view <n> --comments`, and skip what other reviewers already said.
 
 ## How to write the comments
 
-- **Lowercase and nonchalant**: all lowercase, one short line, grammar optional. The issue and the ask, no reasoning chain. A bug names its trigger and result in that line. Code identifiers keep their case.
+- **Lowercase and nonchalant**: all lowercase, one short line, grammar optional. The issue and the ask, no reasoning chain. A bug names its trigger and result in that line, a security finding its abuse. Code identifiers keep their case.
 - Ask, don't order: "can we…?", "wdyt?". "i hope i'm not missing something!" goes on at most one comment per review, the one where you really lack context.
-- Pick a severity per comment: 🟡 non blocking for most, 🔵 suggestion for ideas, ⚪ nit for small polish, 🔴 must fix only for wrong data, extra requests or broken behaviour. Bugs use the bar in `BUGS.md`.
+- Pick a severity per comment: 🟡 non blocking for most, 🔵 suggestion for ideas, ⚪ nit for small polish, 🔴 must fix only for wrong data, extra requests or broken behaviour. Bugs use the bar in `BUGS.md`, security findings the one in `SECURITY.md`.
 - One item per issue. Every posted comment stands alone: on a repeat, name the issue in a few words ("same here, read `country` from the entity?"), since posted comments lose the first one's context.
 - Code sketches in plain fenced blocks, not GitHub `suggestion` blocks.
 - Out-of-scope ideas: "separate ticket?".
@@ -55,7 +58,7 @@ Voice:
 
 ## Output
 
-A legend line, then one table per section, `### Bugs`, `### Ticket`, `### Standards`, most severe first. Numbers run on across the tables, so the user picks items by number. Then the side notes, then a **Details** block keyed by number.
+A legend line, then one table per section, `### Bugs`, `### Security`, `### Ticket`, `### Standards`, most severe first. Numbers run on across the tables, so the user picks items by number. Then the side notes, then a **Details** block keyed by number.
 
 ````md
 🔴 must fix · 🟡 non blocking · 🔵 suggestion · ⚪ nit
@@ -68,18 +71,24 @@ A legend line, then one table per section, `### Bugs`, `### Ticket`, `### Standa
 |---|---|---|---|---|
 | 1 | 🔴 | `ProfileForm.tsx:58` | double click on save saves twice, can we disable it while saving? | second click before the response → duplicate entry |
 
+### Security
+
+| # |   | Where | Comment | Abuse |
+|---|---|---|---|---|
+| 2 | 🔴 | `updateProfile.ts:21` | any logged-in user can edit any profile by changing the id, can we check the owner? | logged-in user sends another `profileId` → edits that profile |
+
 ### Ticket
 
 | # |   | Where | Comment | Source |
 |---|---|---|---|---|
-| 2 | 🔴 | `ProfileForm.tsx:30` | ticket says phone is optional, form still requires it | ABC-123 › "Phone is optional" |
+| 3 | 🔴 | `ProfileForm.tsx:30` | ticket says phone is optional, form still requires it | ABC-123 › "Phone is optional" |
 
 ### Standards
 
 | # |   | Where | Comment | Source |
 |---|---|---|---|---|
-| 3 | 🟡 | `File.tsx:42` +1 | can we use the `useProfileQuery` wrapper here? | AGENTS.md › data fetching |
-| 4 | ⚪ | `File.tsx:8` | leftover `console.log` | nits |
+| 4 | 🟡 | `File.tsx:42` +1 | can we use the `useProfileQuery` wrapper here? | AGENTS.md › data fetching |
+| 5 | ⚪ | `File.tsx:8` | leftover `console.log` | nits |
 
 **Side notes**
 
@@ -91,20 +100,21 @@ A legend line, then one table per section, `### Bugs`, `### Ticket`, `### Standa
    ```tsx
    <Button disabled={saveProfile.isPending}>
    ```
-2. `src/pages/Profile/ProfileForm.tsx:30`
-3. `src/components/File.tsx:42` · also at `src/components/File.tsx:57`
-4. `src/components/File.tsx:8`
+2. `src/server/updateProfile.ts:21`
+3. `src/pages/Profile/ProfileForm.tsx:30`
+4. `src/components/File.tsx:42` · also at `src/components/File.tsx:57`
+5. `src/components/File.tsx:8`
 ````
 
 - **Flows walked:** the journeys checked, so the user sees what was covered.
 - **Where:** file name and line only; `+n` when the issue repeats elsewhere.
 - **Comment:** the exact text to post, one line, inline code only; escape `|` as `\|`.
-- **Trigger → result** and **Source:** short, for the user only; they never go into a posted comment.
-- **Side notes:** from the bar in `BUGS.md`. Posted or applied only when the user names them (`E1`).
+- **Trigger → result**, **Abuse** and **Source:** short, for the user only; they never go into a posted comment.
+- **Side notes:** from the bars in `BUGS.md` and `SECURITY.md`. Posted or applied only when the user names them (`E1`).
 - **Details:** one line per item with the repo-relative `path:line` (clickable) and any `also at` paths; a code sketch goes in a fenced block under its line.
-- A section with nothing to report says so in one line instead of a table.
+- A section with nothing to report says so in one line instead of a table. Security not run: "skipped, nothing security related in the diff".
 
-After a `---` line, end with a bold one-line verdict in the user's style: "lgtm 👍🏼", "clean job 🔥", or "few non-blocking comments, otherwise lgtm!".
+After a `---` line, end with a bold one-line verdict in the user's style: "lgtm 👍🏼", "clean job 🔥", or "few non-blocking comments, otherwise lgtm!". Without `--ui`, when the diff changes something a user sees, add one last line: "UX and UI not run, add `--ui` to include them".
 
 ## Finish
 

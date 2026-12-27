@@ -1,7 +1,7 @@
 ---
 name: gh44-implement
 description: Build the approved plan, or a small ticket or task, slice by slice, then verify and review it.
-argument-hint: "[Linear ticket | Sentry link | task] [--worktree [name]] [--here]"
+argument-hint: "[Linear ticket | Sentry link | task] [--worktree [name]] [--here] [--ui]"
 disable-model-invocation: true
 ---
 
@@ -39,7 +39,7 @@ Done when the implementer reports done, or every slice is green here.
 
 ## 3. Verify and review
 
-In parallel, run `gh44-verifier` and a review of the local changes: steps 2-4 of "Review" in `~/.claude/skills/gh44-code-review/SKILL.md`, with the plan's acceptance criteria as the spec. Its Finish step is replaced by this: in one round, fix every failure the change caused and apply the review comments that have one clear fix. Run `gh44-verifier` again until it returns `PASS`. Keep the judgement calls and side notes for the user, numbered.
+In parallel, run `gh44-verifier` and a review of the local changes: steps 2-4 of "Review" in `~/.claude/skills/gh44-code-review/SKILL.md`, with the plan's acceptance criteria as the spec, and with `--ui` when it was passed here. Its Finish step is replaced by this: in one round, fix every failure the change caused and apply the review comments that have one clear fix. Run `gh44-verifier` again until it returns `PASS`. Keep the judgement calls and side notes for the user, numbered.
 
 ## 4. Report
 
@@ -47,6 +47,7 @@ In parallel, run `gh44-verifier` and a review of the local changes: steps 2-4 of
 **Built:** <one line per slice>
 **Checks:** verifier PASS · <n> review fixes applied
 **Changed from the plan:** <each change and why, or "nothing">
+**Not checked:** <with `--ui`: pages the review could not reach and why; leave out when none>
 **For you:** <numbered judgement calls from the review, or "nothing">
 
 Next: `/gh44-create-pr`
